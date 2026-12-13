@@ -771,7 +771,7 @@
         const cells = items.map((item) => {
           const w = item.weeksBySw[wd.sw];
           if (!w) {
-            return `<td class="px-3 py-2.5 border-b border-r border-[var(--border)] text-center text-xs text-[var(--muted-foreground)]/40 align-middle ${isCurrent ? "bg-[var(--primary)]/5" : ""}">—</td>`;
+            return `<td data-item-key="${escapeHtml(item.key)}" data-sw="${wd.sw}" class="cell-trigger px-3 py-2.5 border-b border-r border-[var(--border)] text-center text-xs text-[var(--muted-foreground)]/60 font-medium align-middle cursor-pointer hover:bg-[var(--accent)]/40 transition-colors ${isCurrent ? "bg-[var(--primary)]/5" : ""}">Off</td>`;
           }
 
           if (w.isSplit) {
@@ -862,25 +862,27 @@
       const sw = state.selectedWeek;
       const wd = WEEK_DATES[sw - 1];
 
-      const racingThisWeek = items.filter((it) => it.weeksBySw[sw]);
-      const offThisWeek = items.length - racingThisWeek.length;
+      const racingCount = items.filter((it) => it.weeksBySw[sw]).length;
+      const offThisWeek = items.length - racingCount;
 
-      if (!racingThisWeek.length) {
-        container.innerHTML = `
-          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 text-center">
-            <p class="text-sm font-medium">No matching series racing in Week ${sw} (${wd.short})</p>
-            <p class="text-xs text-[var(--muted-foreground)] mt-1">Some bi-weekly endurance series run on alternating weeks.</p>
-          </div>
-        `;
-        return;
-      }
-
-      // Expand split-week groups into separate cards on the week they diverge,
-      // while keeping them grouped on all shared weeks!
+      // Keep every matching series in the schedule (showing "Off" on off-weeks),
+      // and expand split-week groups into separate cards on the week they diverge.
       const displayCards = [];
-      for (const item of racingThisWeek) {
+      for (const item of items) {
         const w = item.weeksBySw[sw];
-        if (!w.isSplit) {
+        if (!w) {
+          displayCards.push({
+            parentItem: item,
+            title: item.title,
+            cat: item.cat,
+            classes: item.classes,
+            members: item.members,
+            isOff: true,
+            isSplitBranch: false,
+            starKey: item.key,
+            starred: isStarred(item),
+          });
+        } else if (!w.isSplit) {
           displayCards.push({
             parentItem: item,
             title: item.title,
@@ -890,6 +892,7 @@
             track: w.track,
             rain: w.rain,
             weekCars: w.weekCars,
+            isOff: false,
             isSplitBranch: false,
             starKey: item.key,
             starred: isStarred(item),
@@ -909,6 +912,7 @@
               track: br.track,
               rain: br.rain,
               weekCars: br.weekCars,
+              isOff: false,
               isSplitBranch: true,
               starKey: item.key,
               starred: br.members.some((m) => state.starred.has(m.id)),
@@ -918,11 +922,62 @@
       }
 
       const cardsHtml = displayCards.map((card) => {
-        const { main, cfg } = splitTrack(card.track);
         const catBadge = card.cat === "SC"
           ? `<span class="text-[10px] px-1.5 py-0.5 rounded border font-medium cat-SC">Sports Car</span>`
           : `<span class="text-[10px] px-1.5 py-0.5 rounded border font-medium cat-FC">Formula</span>`;
 
+        if (card.isOff) {
+          return `
+            <article class="rounded-xl border border-[var(--border)] bg-[var(--card)]/70 p-3 flex flex-col justify-between gap-2.5 hover:border-[var(--primary)]/50 transition-colors">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-1 flex-wrap">
+                    ${renderClassBadges(card.classes)}
+                    ${catBadge}
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--accent)] text-[var(--muted-foreground)] font-medium">Off</span>
+                  </div>
+                  <button
+                    type="button"
+                    data-star-key="${escapeHtml(card.starKey)}"
+                    class="star-btn text-base leading-none p-1 -mr-1 -mt-0.5 rounded shrink-0 ${card.starred ? "text-amber-400" : "text-[var(--muted-foreground)]/50 hover:text-amber-400"}"
+                    aria-label="Toggle star"
+                  >${card.starred ? "★" : "☆"}</button>
+                </div>
+
+                <button
+                  type="button"
+                  data-item-key="${escapeHtml(card.parentItem.key)}"
+                  data-sw="${sw}"
+                  class="cell-trigger text-left mt-1.5 block w-full text-sm font-semibold text-[var(--foreground)] hover:text-[var(--link)] leading-snug"
+                >
+                  ${escapeHtml(card.title)}
+                </button>
+
+                <div
+                  data-item-key="${escapeHtml(card.parentItem.key)}"
+                  data-sw="${sw}"
+                  class="cell-trigger cursor-pointer mt-2 rounded-lg bg-[var(--background)]/50 border border-dashed border-[var(--border)] px-2.5 py-2 text-center"
+                >
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Off</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[11px] text-[var(--muted-foreground)] truncate mb-1" title="${escapeHtml(card.members[0].cad)}">${escapeHtml(card.members[0].cad)}</div>
+                <button
+                  type="button"
+                  data-item-key="${escapeHtml(card.parentItem.key)}"
+                  data-sw="${sw}"
+                  class="cell-trigger w-full text-center text-xs text-[var(--link)] hover:underline py-0.5"
+                >
+                  View full 12-week schedule &amp; rules →
+                </button>
+              </div>
+            </article>
+          `;
+        }
+
+        const { main, cfg } = splitTrack(card.track);
         const membersHtml = card.members.map((m) => {
           const mw = m.weeksBySw[sw];
           return `
@@ -1005,15 +1060,14 @@
         `;
       }).join("");
 
-      const splitNoteCount = racingThisWeek.filter((it) => it.weeksBySw[sw].isSplit).length;
+      const splitNoteCount = items.filter((it) => it.weeksBySw[sw] && it.weeksBySw[sw].isSplit).length;
       container.innerHTML = `
         <div class="space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] px-0.5">
             <span>
-              <strong class="text-[var(--foreground)]">Week ${sw}</strong> · Starts ${wd.short}, ${wd.iso.slice(0, 4)} · ${displayCards.length} card${displayCards.length === 1 ? "" : "s"} racing
+              <strong class="text-[var(--foreground)]">Week ${sw}</strong> · Starts ${wd.short}, ${wd.iso.slice(0, 4)} · ${racingCount} racing${offThisWeek > 0 ? ` · ${offThisWeek} off` : ""}
               ${splitNoteCount > 0 ? ` · <span class="text-[var(--foreground)]">${splitNoteCount} split this week</span>` : ""}
             </span>
-            ${offThisWeek > 0 ? `<span>${offThisWeek} bi-weekly off</span>` : ""}
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
             ${cardsHtml}
@@ -1131,8 +1185,21 @@
 
       const weeksRows = WEEK_DATES.map((wd) => {
         const w = item.weeksBySw[wd.sw];
-        if (!w) return "";
         const isHl = highlightSw === wd.sw;
+        if (!w) {
+          return `
+            <div class="rounded-lg border border-dashed px-2.5 py-2 flex items-center justify-between gap-2 ${isHl ? "border-[var(--primary)] bg-[var(--primary)]/10" : "border-[var(--border)] bg-[var(--background)]/50"}">
+              <div class="flex items-center gap-2.5">
+                <div class="shrink-0 w-14 text-center rounded-md bg-[var(--background)] border border-[var(--border)] py-1 opacity-75">
+                  <div class="font-semibold text-[var(--muted-foreground)]">W${wd.sw}</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)]">${wd.short}</div>
+                </div>
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Off</span>
+              </div>
+              <span class="text-[10px] px-1.5 py-0.5 rounded border border-dashed border-[var(--border)] text-[var(--muted-foreground)] font-medium">Off Week</span>
+            </div>
+          `;
+        }
 
         if (w.isSplit) {
           const branchRows = w.branches.map((br) => {
@@ -1203,7 +1270,7 @@
         ${membersSection}
         <section class="space-y-2">
           <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
-            Full Schedule (${item.numWeeks} ${item.numWeeks === 1 ? "week" : "weeks"})
+            Full Schedule (${item.numWeeks < 12 ? `12 weeks · ${item.numWeeks} racing` : `${item.numWeeks} weeks`})
           </h3>
           <div class="space-y-1.5">${weeksRows}</div>
         </section>
