@@ -175,9 +175,6 @@
 
           <span class="hidden sm:inline-block w-px h-4 bg-[var(--border)] mx-1"></span>
 
-          <button id="toggle-rain" type="button" class="filter-chip text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-medium transition-colors">
-            Rain Possible
-          </button>
           <button id="toggle-fixed" type="button" class="filter-chip text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-medium transition-colors">
             Fixed Setup
           </button>
@@ -538,7 +535,6 @@
       cat: "ALL",
       classes: new Set(), // empty = all classes; otherwise multi-select e.g. Set(["C","B","A"])
       search: "",
-      rainOnly: false,
       fixedOnly: false,
       starredOnly: false,
       consolidate: true,
@@ -576,7 +572,6 @@
       return items.filter((item) => {
         if (state.cat !== "ALL" && item.cat !== state.cat) return false;
         if (state.classes.size > 0 && !item.classes.some((c) => state.classes.has(c))) return false;
-        if (state.rainOnly && !item.anyRain) return false;
         if (state.fixedOnly && !item.anyFixed) return false;
         if (state.starredOnly && !isStarred(item)) return false;
         if (q) {
@@ -625,7 +620,6 @@
         ? "filter-chip text-xs px-2.5 py-1 rounded-md border font-medium bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
         : "filter-chip text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium";
 
-      document.getElementById("toggle-rain").className = chipStyle(state.rainOnly);
       document.getElementById("toggle-fixed").className = chipStyle(state.fixedOnly);
       document.getElementById("toggle-starred").className = chipStyle(state.starredOnly);
 
@@ -650,7 +644,6 @@
 
       // Mobile filter badge & reset button
       const activeExtraCount = state.classes.size
-        + (state.rainOnly ? 1 : 0)
         + (state.fixedOnly ? 1 : 0)
         + (state.starredOnly ? 1 : 0)
         + (!state.consolidate ? 1 : 0);
@@ -792,7 +785,6 @@
                   ${cfg ? `<div class="text-[11px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(cfg)}</div>` : ""}
                   <div class="flex items-center gap-1.5 mt-1 flex-wrap">
                     <span class="text-[10px] text-[var(--muted-foreground)] tabular-nums">${escapeHtml(br.lens.join(" / "))}</span>
-                    ${br.rain ? `<span class="text-[10px] px-1 rounded border rain-pill font-medium">Rain</span>` : ""}
                   </div>
                 </div>
               `;
@@ -825,7 +817,6 @@
               ${w.weekCars ? `<div class="text-[11px] text-[var(--link)] leading-snug mt-1 line-clamp-2">${escapeHtml(w.weekCars)}</div>` : ""}
               <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
                 <span class="text-[11px] text-[var(--muted-foreground)] tabular-nums">${escapeHtml(lenStr)}</span>
-                ${w.rain ? `<span class="text-[10px] px-1 py-0.2 rounded border rain-pill font-medium" title="Rain possible">Rain</span>` : ""}
               </div>
             </td>
           `;
@@ -941,7 +932,6 @@
                 <span class="text-xs text-[var(--foreground)] font-medium truncate">${escapeHtml(shortSeriesLabel(m.name))}</span>
                 ${m.fixed ? `<span class="text-[10px] px-1 rounded border fixed-pill font-medium">Fixed</span>` : ""}
                 ${m.team ? `<span class="text-[10px] px-1 rounded bg-[var(--accent)] text-[var(--muted-foreground)] font-medium">Team</span>` : ""}
-                ${mw.rain ? `<span class="text-[10px] px-1 rounded border rain-pill font-medium">Rain</span>` : ""}
               </div>
               <span class="text-xs text-[var(--muted-foreground)] tabular-nums shrink-0">${escapeHtml(mw.len)}</span>
             </div>
@@ -989,7 +979,6 @@
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
                     ${card.members.length === 1 && card.members[0].fixed ? `<span class="text-[10px] px-1.5 py-0.5 rounded border fixed-pill font-medium">Fixed</span>` : ""}
-                    ${card.rain ? `<span class="text-[10px] px-1.5 py-0.5 rounded border rain-pill font-medium">Rain</span>` : ""}
                     ${card.members.length === 1 ? `<span class="text-xs font-medium text-[var(--foreground)] tabular-nums">${escapeHtml(card.members[0].weeksBySw[sw].len)}</span>` : ""}
                   </div>
                 </div>
@@ -1196,7 +1185,6 @@
       state.cat = "ALL";
       state.classes.clear();
       state.search = "";
-      state.rainOnly = false;
       state.fixedOnly = false;
       state.starredOnly = false;
       state.consolidate = true;
@@ -1395,7 +1383,6 @@
       render();
     });
 
-    document.getElementById("toggle-rain").addEventListener("click", () => { state.rainOnly = !state.rainOnly; render(); });
     document.getElementById("toggle-fixed").addEventListener("click", () => { state.fixedOnly = !state.fixedOnly; render(); });
     document.getElementById("toggle-starred").addEventListener("click", () => { state.starredOnly = !state.starredOnly; render(); });
     document.getElementById("toggle-consolidate").addEventListener("change", (e) => {
