@@ -546,9 +546,9 @@
     }
 
     // Build consolidated schedule items (exact + majority-shared >=8 matching weeks)
-    function buildScheduleItems(consolidate) {
+    function buildScheduleItems(consolidate, sourceSeries = ALL_SERIES) {
       if (!consolidate) {
-        return ALL_SERIES.map((s) => {
+        return sourceSeries.map((s) => {
           const weeksBySw = {};
           for (const w of s.weeks) {
             weeksBySw[w.sw] = buildWeekEntry(w.sw, [s]);
@@ -572,7 +572,7 @@
       }
 
       // Union-Find to merge series in the same discipline sharing >= 8 identical (week, track) entries
-      const n = ALL_SERIES.length;
+      const n = sourceSeries.length;
       const parent = Array.from({ length: n }, (_, i) => i);
       const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
       const union = (i, j) => {
@@ -582,7 +582,7 @@
 
       for (let i = 0; i < n; i++) {
         for (let j = i + 1; j < n; j++) {
-          const a = ALL_SERIES[i], b = ALL_SERIES[j];
+          const a = sourceSeries[i], b = sourceSeries[j];
           if (a.cat !== b.cat) continue;
           const m = countMatchingWeeks(a, b);
           if (m >= 8 || (a.weeks.length === b.weeks.length && m === a.weeks.length)) {
@@ -595,7 +595,7 @@
       for (let i = 0; i < n; i++) {
         const root = find(i);
         if (!groups.has(root)) groups.set(root, []);
-        groups.get(root).push(ALL_SERIES[i]);
+        groups.get(root).push(sourceSeries[i]);
       }
 
       const items = [];
@@ -785,28 +785,33 @@
     }
 
     function getFilteredItems() {
-      const items = buildScheduleItems(state.consolidate);
       const q = state.search.trim().toLowerCase();
-      return items.filter((item) => {
-        if (state.cat !== "ALL" && item.cat !== state.cat) return false;
-        if (state.classes.size > 0 && !item.classes.some((c) => state.classes.has(c))) return false;
-        if (state.fixedOnly && !item.anyFixed) return false;
-        if (state.starredOnly && !isStarred(item)) return false;
-        if (state.ownedCarOnly && !hasOwnedCarForItem(item, state.view === "week" ? state.selectedWeek : (state.view === "soon" ? CURRENT_WEEK : null))) return false;
-        if (state.ownedTrackOnly && state.view === "grid") {
-          const anyOwnedWeek = Object.values(item.weeksBySw).some((w) => w.branches.some((b) => isTrackOwned(b.track)));
-          if (!anyOwnedWeek) return false;
-        }
+      const targetSw = state.view === "week" ? state.selectedWeek : (state.view === "soon" ? CURRENT_WEEK : null);
+
+      const matchingSeries = ALL_SERIES.filter((s) => {
+        if (state.cat !== "ALL" && s.cat !== state.cat) return false;
+        if (state.classes.size > 0 && !state.classes.has(s.cls)) return false;
+        if (state.fixedOnly && !s.fixed) return false;
+        if (state.starredOnly && !state.starred.has(s.id)) return false;
+        if (state.ownedCarOnly && !hasOwnedCarForSeries(s, targetSw)) return false;
         if (q) {
           const hay = [
-            item.title,
-            ...item.members.map((m) => m.name + " " + m.cars),
-            ...Object.values(item.weeksBySw).flatMap((w) => w.branches.map((b) => b.track + " " + (b.weekCars || ""))),
+            s.name,
+            s.cars,
+            ...s.weeks.map((w) => w.track + " " + (w.weekCars || "")),
           ].join(" ").toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
+
+      const items = buildScheduleItems(state.consolidate, matchingSeries);
+      if (state.ownedTrackOnly && state.view === "grid") {
+        return items.filter((item) =>
+          Object.values(item.weeksBySw).some((w) => w.branches.some((b) => isTrackOwned(b.track)))
+        );
+      }
+      return items;
     }
 
     function renderControls(filtered, totalUnfiltered) {
