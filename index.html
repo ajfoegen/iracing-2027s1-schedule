@@ -962,17 +962,7 @@
                 </div>
               </div>
 
-              <div>
-                <div class="text-[11px] text-[var(--muted-foreground)] truncate mb-1" title="${escapeHtml(card.members[0].cad)}">${escapeHtml(card.members[0].cad)}</div>
-                <button
-                  type="button"
-                  data-item-key="${escapeHtml(card.parentItem.key)}"
-                  data-sw="${sw}"
-                  class="cell-trigger w-full text-center text-xs text-[var(--link)] hover:underline py-0.5"
-                >
-                  View full 12-week schedule &amp; rules →
-                </button>
-              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)] truncate" title="${escapeHtml(card.members[0].cad)}">${escapeHtml(card.members[0].cad)}</div>
             </article>
           `;
         }
@@ -1041,21 +1031,11 @@
               </div>
             </div>
 
-            <!-- Member Series Breakdown & Link -->
-            <div>
-              ${card.members.length > 1
-                ? `<div class="rounded-lg bg-[var(--background)]/40 border border-[var(--border)]/60 px-2.5 py-1 mb-1.5">${membersHtml}</div>`
-                : `<div class="text-[11px] text-[var(--muted-foreground)] truncate mb-1" title="${escapeHtml(card.members[0].cad)}">${escapeHtml(card.members[0].cad)}</div>`
-              }
-              <button
-                type="button"
-                data-item-key="${escapeHtml(card.parentItem.key)}"
-                data-sw="${sw}"
-                class="cell-trigger w-full text-center text-xs text-[var(--link)] hover:underline py-0.5"
-              >
-                View full 12-week schedule &amp; rules →
-              </button>
-            </div>
+            <!-- Member Series Breakdown -->
+            ${card.members.length > 1
+              ? `<div class="rounded-lg bg-[var(--background)]/40 border border-[var(--border)]/60 px-2.5 py-1">${membersHtml}</div>`
+              : `<div class="text-[11px] text-[var(--muted-foreground)] truncate" title="${escapeHtml(card.members[0].cad)}">${escapeHtml(card.members[0].cad)}</div>`
+            }
           </article>
         `;
       }).join("");
