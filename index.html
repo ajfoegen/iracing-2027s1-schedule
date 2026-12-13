@@ -200,6 +200,9 @@
           <button id="toggle-fixed" type="button" class="filter-chip text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-medium transition-colors">
             Fixed Setup
           </button>
+          <button id="toggle-endurance" type="button" class="filter-chip text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-medium transition-colors">
+            Endurance
+          </button>
           <button id="toggle-starred" type="button" class="filter-chip text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-medium transition-colors">
             ★ Starred <span id="starred-count" class="ml-0.5 opacity-80"></span>
           </button>
@@ -720,6 +723,7 @@
       classes: new Set(), // empty = all classes; otherwise multi-select e.g. Set(["C","B","A"])
       search: "",
       fixedOnly: false,
+      enduranceOnly: false,
       starredOnly: false,
       ownedTrackOnly: false,
       ownedCarOnly: false,
@@ -733,6 +737,14 @@
       contentTab: "tracks",
       contentSearch: "",
     };
+
+    function isEnduranceSeries(s) {
+      if (s.team || /endurance/i.test(s.name)) return true;
+      return s.weeks.some((w) => {
+        const m = (w.len || "").match(/(\d+)\s*mins?/i);
+        return m && Number(m[1]) >= 120;
+      });
+    }
 
     function isTrackOwned(track) {
       const venue = getTrackVenue(track);
@@ -792,6 +804,7 @@
         if (state.cat !== "ALL" && s.cat !== state.cat) return false;
         if (state.classes.size > 0 && !state.classes.has(s.cls)) return false;
         if (state.fixedOnly && !s.fixed) return false;
+        if (state.enduranceOnly && !isEnduranceSeries(s)) return false;
         if (state.starredOnly && !state.starred.has(s.id)) return false;
         if (state.ownedCarOnly && !hasOwnedCarForSeries(s, targetSw)) return false;
         if (q) {
@@ -851,6 +864,7 @@
         : "filter-chip text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium";
 
       document.getElementById("toggle-fixed").className = chipStyle(state.fixedOnly);
+      document.getElementById("toggle-endurance").className = chipStyle(state.enduranceOnly);
       document.getElementById("toggle-starred").className = chipStyle(state.starredOnly);
       document.getElementById("toggle-owned-track").className = chipStyle(state.ownedTrackOnly);
       document.getElementById("toggle-owned-car").className = chipStyle(state.ownedCarOnly);
@@ -881,6 +895,7 @@
       // Mobile filter badge & reset button
       const activeExtraCount = state.classes.size
         + (state.fixedOnly ? 1 : 0)
+        + (state.enduranceOnly ? 1 : 0)
         + (state.starredOnly ? 1 : 0)
         + (state.ownedTrackOnly ? 1 : 0)
         + (state.ownedCarOnly ? 1 : 0)
@@ -1498,6 +1513,7 @@
           seenIds.add(s.id);
           if (state.classes.size > 0 && !state.classes.has(s.cls)) continue;
           if (state.fixedOnly && !s.fixed) continue;
+          if (state.enduranceOnly && !isEnduranceSeries(s)) continue;
           if (state.starredOnly && !state.starred.has(s.id)) continue;
           if (state.ownedCarOnly && !hasOwnedCarForSeries(s, sw)) continue;
 
@@ -1868,6 +1884,7 @@
       state.classes.clear();
       state.search = "";
       state.fixedOnly = false;
+      state.enduranceOnly = false;
       state.starredOnly = false;
       state.ownedTrackOnly = false;
       state.ownedCarOnly = false;
@@ -2156,6 +2173,7 @@
     });
 
     document.getElementById("toggle-fixed").addEventListener("click", () => { state.fixedOnly = !state.fixedOnly; render(); });
+    document.getElementById("toggle-endurance").addEventListener("click", () => { state.enduranceOnly = !state.enduranceOnly; render(); });
     document.getElementById("toggle-starred").addEventListener("click", () => { state.starredOnly = !state.starredOnly; render(); });
     document.getElementById("toggle-owned-track").addEventListener("click", () => { state.ownedTrackOnly = !state.ownedTrackOnly; render(); });
     document.getElementById("toggle-owned-car").addEventListener("click", () => { state.ownedCarOnly = !state.ownedCarOnly; render(); });
