@@ -109,8 +109,13 @@
         </p>
       </div>
 
-      <!-- View Switcher & Theme Toggle -->
-      <div class="flex items-center gap-1.5 shrink-0">
+      <!-- View Switcher, Star Picker & Theme Toggle -->
+      <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+        <button id="btn-star-picker" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] hover:border-[var(--primary)] transition-colors" title="Star multiple series on one page">
+          <span class="text-amber-400">★</span>
+          <span>Pick Series</span>
+          <span id="picker-btn-count" class="text-[11px] text-[var(--muted-foreground)]"></span>
+        </button>
         <button id="btn-theme" type="button" class="px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" title="Toggle light/dark theme" aria-label="Toggle theme">◐</button>
         <div class="inline-flex rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5 text-xs shrink-0" role="tablist" aria-label="Schedule view">
         <button id="btn-view-grid" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">
@@ -160,7 +165,7 @@
       <!-- Secondary Filters (collapsible on <640px, always visible on sm+) -->
       <div id="secondary-filters" class="hidden sm:flex flex-wrap items-center justify-between gap-2 pt-1">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs text-[var(--muted-foreground)] mr-0.5">Class:</span>
+          <span class="text-xs text-[var(--muted-foreground)] mr-0.5" title="Select one or more classes">Classes:</span>
           <button data-cls="ALL" class="cls-btn text-xs px-2 py-1 rounded-md border font-medium transition-colors">All</button>
           <button data-cls="R" class="cls-btn text-xs px-2 py-1 rounded-md border font-medium transition-colors">R</button>
           <button data-cls="D" class="cls-btn text-xs px-2 py-1 rounded-md border font-medium transition-colors">D</button>
@@ -223,6 +228,33 @@
         <button id="modal-close" type="button" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)] text-sm shrink-0" aria-label="Close details">✕</button>
       </div>
       <div id="modal-body" class="overflow-y-auto p-4 space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Quick Star Picker Modal (All Series Grouped by Class) -->
+  <div id="star-picker-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" role="dialog" aria-modal="true">
+    <div class="bg-[var(--background)] border border-[var(--border)] rounded-t-2xl sm:rounded-xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-[var(--border)] bg-[var(--card)] shrink-0 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">★ Pick Favorite Series</h2>
+            <span id="picker-summary" class="text-xs px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] font-medium"></span>
+          </div>
+          <button id="picker-close" type="button" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)] text-sm shrink-0" aria-label="Close picker">✕</button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex rounded-lg bg-[var(--background)] border border-[var(--border)] p-0.5 text-xs">
+            <button data-pcat="ALL" class="pcat-tab px-2.5 py-1 rounded-md font-medium transition-colors">All (71)</button>
+            <button data-pcat="SC" class="pcat-tab px-2.5 py-1 rounded-md font-medium transition-colors">Sports Car (48)</button>
+            <button data-pcat="FC" class="pcat-tab px-2.5 py-1 rounded-md font-medium transition-colors">Formula (23)</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="picker-clear-all" type="button" class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium">Clear All</button>
+            <button id="picker-show-starred" type="button" class="text-xs px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Done &amp; Filter Starred</button>
+          </div>
+        </div>
+      </div>
+      <div id="picker-body" class="overflow-y-auto p-3 sm:p-4 space-y-3 text-xs"></div>
     </div>
   </div>
 
@@ -504,7 +536,7 @@
     const state = {
       view: window.innerWidth < 768 ? "week" : "grid",
       cat: "ALL",
-      cls: "ALL",
+      classes: new Set(), // empty = all classes; otherwise multi-select e.g. Set(["C","B","A"])
       search: "",
       rainOnly: false,
       fixedOnly: false,
@@ -513,6 +545,7 @@
       selectedWeek: CURRENT_WEEK,
       starred: loadStarred(),
       mobileFiltersOpen: false,
+      pickerCat: "ALL",
     };
 
     function escapeHtml(str) {
@@ -542,7 +575,7 @@
       const q = state.search.trim().toLowerCase();
       return items.filter((item) => {
         if (state.cat !== "ALL" && item.cat !== state.cat) return false;
-        if (state.cls !== "ALL" && !item.classes.includes(state.cls)) return false;
+        if (state.classes.size > 0 && !item.classes.some((c) => state.classes.has(c))) return false;
         if (state.rainOnly && !item.anyRain) return false;
         if (state.fixedOnly && !item.anyFixed) return false;
         if (state.starredOnly && !isStarred(item)) return false;
@@ -574,16 +607,16 @@
         el.className = `cat-tab px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors ${isActive ? activeTab : idleTab}`;
       });
 
-      // Class pills
+      // Multi-select class pills
       document.querySelectorAll(".cls-btn").forEach((el) => {
         const c = el.dataset.cls;
-        const isActive = c === state.cls;
+        const isActive = c === "ALL" ? state.classes.size === 0 : state.classes.has(c);
         if (isActive) {
           el.className = "cls-btn text-xs px-2 py-1 rounded-md border font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]";
         } else if (c === "ALL") {
           el.className = "cls-btn text-xs px-2 py-1 rounded-md border font-medium bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]";
         } else {
-          el.className = `cls-btn text-xs px-2 py-1 rounded-md border font-semibold lic-${c} opacity-80 hover:opacity-100`;
+          el.className = `cls-btn text-xs px-2 py-1 rounded-md border font-semibold lic-${c} opacity-75 hover:opacity-100`;
         }
       });
 
@@ -596,10 +629,14 @@
       document.getElementById("toggle-fixed").className = chipStyle(state.fixedOnly);
       document.getElementById("toggle-starred").className = chipStyle(state.starredOnly);
 
-      // Count starred items in current mode
+      // Count starred items in current mode & total starred series on Pick Series button
       const allItems = buildScheduleItems(state.consolidate);
       const starredItemsCount = allItems.filter(isStarred).length;
       document.getElementById("starred-count").textContent = starredItemsCount ? `(${starredItemsCount})` : "";
+      const pickerCountEl = document.getElementById("picker-btn-count");
+      if (pickerCountEl) {
+        pickerCountEl.textContent = state.starred.size ? `(${state.starred.size})` : "";
+      }
 
       // Summary badge
       const memberCount = filtered.reduce((acc, it) => acc + it.members.length, 0);
@@ -612,7 +649,7 @@
       document.getElementById("clear-search").classList.toggle("hidden", !state.search);
 
       // Mobile filter badge & reset button
-      const activeExtraCount = (state.cls !== "ALL" ? 1 : 0)
+      const activeExtraCount = state.classes.size
         + (state.rainOnly ? 1 : 0)
         + (state.fixedOnly ? 1 : 0)
         + (state.starredOnly ? 1 : 0)
@@ -1157,7 +1194,7 @@
 
     function resetAllFilters() {
       state.cat = "ALL";
-      state.cls = "ALL";
+      state.classes.clear();
       state.search = "";
       state.rainOnly = false;
       state.fixedOnly = false;
@@ -1166,6 +1203,139 @@
       document.getElementById("search-input").value = "";
       document.getElementById("toggle-consolidate").checked = true;
       render();
+    }
+
+    // Quick Star Picker Modal (all series grouped by license class on one page)
+    const CLASS_LABELS = {
+      R: "Rookie Class",
+      D: "Class D",
+      C: "Class C",
+      B: "Class B",
+      A: "Class A",
+    };
+
+    function openStarPicker() {
+      renderStarPicker();
+      document.getElementById("star-picker-modal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeStarPicker() {
+      document.getElementById("star-picker-modal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function renderStarPicker() {
+      const body = document.getElementById("picker-body");
+      const summary = document.getElementById("picker-summary");
+      const activeTab = "bg-[var(--primary)] text-[var(--primary-foreground)]";
+      const idleTab = "text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+
+      document.querySelectorAll(".pcat-tab").forEach((el) => {
+        const isActive = el.dataset.pcat === state.pickerCat;
+        el.className = `pcat-tab px-2.5 py-1 rounded-md font-medium transition-colors ${isActive ? activeTab : idleTab}`;
+      });
+
+      const visibleSeries = ALL_SERIES.filter(
+        (s) => state.pickerCat === "ALL" || s.cat === state.pickerCat
+      );
+      const starredInView = visibleSeries.filter((s) => state.starred.has(s.id)).length;
+      summary.textContent = `${state.starred.size} of ${ALL_SERIES.length} starred`;
+
+      const showBtn = document.getElementById("picker-show-starred");
+      if (showBtn) {
+        showBtn.textContent = state.starred.size > 0
+          ? `Done & View ${state.starred.size} Starred`
+          : "Done";
+      }
+
+      const classes = ["R", "D", "C", "B", "A"];
+      body.innerHTML = classes.map((cls) => {
+        const list = visibleSeries
+          .filter((s) => s.cls === cls)
+          .sort((a, b) => (a.cat !== b.cat ? (a.cat === "SC" ? -1 : 1) : a.name.localeCompare(b.name)));
+        if (!list.length) return "";
+
+        const clsStarred = list.filter((s) => state.starred.has(s.id)).length;
+        const allSelected = clsStarred === list.length;
+
+        const rows = list.map((s) => {
+          const on = state.starred.has(s.id);
+          const catTag = s.cat === "SC"
+            ? `<span class="text-[10px] px-1 rounded border cat-SC shrink-0">SC</span>`
+            : `<span class="text-[10px] px-1 rounded border cat-FC shrink-0">FC</span>`;
+          return `
+            <button
+              type="button"
+              data-sid="${s.id}"
+              class="picker-series-btn text-left px-2.5 py-1.5 rounded-lg border transition-colors flex items-center justify-between gap-2 ${
+                on
+                  ? "border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--foreground)]"
+                  : "border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)]/50"
+              }"
+            >
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-sm leading-none shrink-0 ${on ? "text-amber-400" : "text-[var(--muted-foreground)]/50"}">${on ? "★" : "☆"}</span>
+                <span class="text-xs font-medium truncate" title="${escapeHtml(s.name)}">${escapeHtml(s.name)}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${s.fixed ? `<span class="text-[10px] px-1 rounded border fixed-pill">Fix</span>` : ""}
+                ${catTag}
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <section class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2 pb-1 border-b border-[var(--border)]/70">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded text-[11px] font-bold border lic-${cls}">${cls}</span>
+                <h3 class="text-xs font-semibold text-[var(--foreground)]">${CLASS_LABELS[cls]}</h3>
+                <span class="text-[11px] text-[var(--muted-foreground)]">${clsStarred}/${list.length}</span>
+              </div>
+              <button
+                type="button"
+                data-cls-toggle="${cls}"
+                class="picker-cls-toggle text-[11px] text-[var(--link)] hover:underline font-medium"
+              >
+                ${allSelected ? "Clear class" : "Star all"}
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
+              ${rows}
+            </div>
+          </section>
+        `;
+      }).join("");
+
+      body.querySelectorAll(".picker-series-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sid = Number(btn.dataset.sid);
+          if (state.starred.has(sid)) state.starred.delete(sid);
+          else state.starred.add(sid);
+          saveStarred(state.starred);
+          renderStarPicker();
+          render();
+        });
+      });
+
+      body.querySelectorAll(".picker-cls-toggle").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cls = btn.dataset.clsToggle;
+          const list = ALL_SERIES.filter(
+            (s) => s.cls === cls && (state.pickerCat === "ALL" || s.cat === state.pickerCat)
+          );
+          const allSelected = list.every((s) => state.starred.has(s.id));
+          for (const s of list) {
+            if (allSelected) state.starred.delete(s.id);
+            else state.starred.add(s.id);
+          }
+          saveStarred(state.starred);
+          renderStarPicker();
+          render();
+        });
+      });
     }
 
     function render() {
@@ -1202,7 +1372,17 @@
     });
 
     document.querySelectorAll(".cls-btn").forEach((el) => {
-      el.addEventListener("click", () => { state.cls = el.dataset.cls; render(); });
+      el.addEventListener("click", () => {
+        const c = el.dataset.cls;
+        if (c === "ALL") {
+          state.classes.clear();
+        } else {
+          if (state.classes.has(c)) state.classes.delete(c);
+          else state.classes.add(c);
+          if (state.classes.size === 5) state.classes.clear();
+        }
+        render();
+      });
     });
 
     document.getElementById("search-input").addEventListener("input", (e) => {
@@ -1240,12 +1420,38 @@
       render();
     });
 
+    document.getElementById("btn-star-picker").addEventListener("click", openStarPicker);
+    document.getElementById("picker-close").addEventListener("click", closeStarPicker);
+    document.getElementById("star-picker-modal").addEventListener("click", (e) => {
+      if (e.target.id === "star-picker-modal") closeStarPicker();
+    });
+    document.querySelectorAll(".pcat-tab").forEach((el) => {
+      el.addEventListener("click", () => {
+        state.pickerCat = el.dataset.pcat;
+        renderStarPicker();
+      });
+    });
+    document.getElementById("picker-clear-all").addEventListener("click", () => {
+      state.starred.clear();
+      saveStarred(state.starred);
+      renderStarPicker();
+      render();
+    });
+    document.getElementById("picker-show-starred").addEventListener("click", () => {
+      if (state.starred.size > 0) state.starredOnly = true;
+      closeStarPicker();
+      render();
+    });
+
     document.getElementById("modal-close").addEventListener("click", closeModal);
     document.getElementById("detail-modal").addEventListener("click", (e) => {
       if (e.target.id === "detail-modal") closeModal();
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeModal();
+      if (e.key === "Escape") {
+        closeModal();
+        closeStarPicker();
+      }
     });
 
     function updateThemeBtn() {
