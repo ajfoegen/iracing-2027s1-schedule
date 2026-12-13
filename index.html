@@ -134,12 +134,15 @@
         </button>
         <button id="btn-theme" type="button" class="px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" title="Toggle light/dark theme" aria-label="Toggle theme">◐</button>
         <div class="inline-flex rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5 text-xs shrink-0" role="tablist" aria-label="Schedule view">
-        <button id="btn-view-grid" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">
-          Season Grid
-        </button>
-        <button id="btn-view-week" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">
-          By Week
-        </button>
+          <button id="btn-view-week" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">
+            By Week
+          </button>
+          <button id="btn-view-grid" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">
+            Season Grid
+          </button>
+          <button id="btn-view-soon" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">
+            Starting Soon
+          </button>
         </div>
       </div>
     </header>
@@ -714,7 +717,7 @@
 
     const CURRENT_WEEK = detectCurrentWeek();
     const state = {
-      view: window.innerWidth < 768 ? "week" : "grid",
+      view: "week",
       cat: "ALL",
       classes: new Set(), // empty = all classes; otherwise multi-select e.g. Set(["C","B","A"])
       search: "",
@@ -791,7 +794,7 @@
         if (state.classes.size > 0 && !item.classes.some((c) => state.classes.has(c))) return false;
         if (state.fixedOnly && !item.anyFixed) return false;
         if (state.starredOnly && !isStarred(item)) return false;
-        if (state.ownedCarOnly && !hasOwnedCarForItem(item, state.view === "week" ? state.selectedWeek : null)) return false;
+        if (state.ownedCarOnly && !hasOwnedCarForItem(item, state.view === "week" ? state.selectedWeek : (state.view === "soon" ? CURRENT_WEEK : null))) return false;
         if (state.ownedTrackOnly && state.view === "grid") {
           const anyOwnedWeek = Object.values(item.weeksBySw).some((w) => w.branches.some((b) => isTrackOwned(b.track)));
           if (!anyOwnedWeek) return false;
@@ -812,11 +815,13 @@
       // View toggle styles
       const btnGrid = document.getElementById("btn-view-grid");
       const btnWeek = document.getElementById("btn-view-week");
+      const btnSoon = document.getElementById("btn-view-soon");
       const activeTab = "bg-[var(--primary)] text-[var(--primary-foreground)]";
       const idleTab = "text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
 
-      btnGrid.className = `px-2.5 py-1.5 rounded-md font-medium transition-colors ${state.view === "grid" ? activeTab : idleTab}`;
       btnWeek.className = `px-2.5 py-1.5 rounded-md font-medium transition-colors ${state.view === "week" ? activeTab : idleTab}`;
+      btnGrid.className = `px-2.5 py-1.5 rounded-md font-medium transition-colors ${state.view === "grid" ? activeTab : idleTab}`;
+      btnSoon.className = `px-2.5 py-1.5 rounded-md font-medium transition-colors ${state.view === "soon" ? activeTab : idleTab}`;
 
       // Category tabs
       document.querySelectorAll(".cat-tab").forEach((el) => {
@@ -1318,6 +1323,344 @@
       };
     }
 
+
+    // ---- Starting Soon: Cadence Parser & Live Countdown ----
+    const DAY_MAP = {
+      sun: 0, sunday: 0, sundays: 0,
+      mon: 1, monday: 1, mondays: 1,
+      tue: 2, tuesday: 2, tuesdays: 2,
+      wed: 3, wednesday: 3, wednesdays: 3,
+      thu: 4, thur: 4, thurs: 4, thursday: 4, thursdays: 4,
+      fri: 5, friday: 5, fridays: 5,
+      sat: 6, saturday: 6, saturdays: 6,
+    };
+
+    function nextRepeatingSlot(nowMs, stepHours, minutesList, parity) {
+      // parity: null (any hour), 0 (even UTC hours), 1 (odd UTC hours)
+      const now = new Date(nowMs);
+      const base = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours(), 0, 0, 0));
+      for (let hOff = 0; hOff <= 48; hOff++) {
+        const candidateHourDate = new Date(base.getTime() + hOff * 3600000);
+        const h = candidateHourDate.getUTCHours();
+        if (stepHours === 2 && parity !== null && (h % 2) !== parity) continue;
+        for (const m of minutesList) {
+          const t = candidateHourDate.getTime() + m * 60000;
+          if (t > nowMs) return t;
+        }
+      }
+      return null;
+    }
+
+    function nextWeeklySlots(nowMs, slots, activeSwDates) {
+      // slots: array of { dow: 0..6, hour: 0..23, min: 0 }
+      // If activeSwDates (array of Date ISO strings for bi-weekly week starts) is given,
+      // only allow slots within [weekStart, weekStart + 7d).
+      const candidates = [];
+      const startDay = new Date(nowMs);
+      startDay.setUTCHours(0, 0, 0, 0);
+      for (let dOff = 0; dOff <= 21; dOff++) {
+        const dayMs = startDay.getTime() + dOff * 86400000;
+        const dow = new Date(dayMs).getUTCDay();
+        for (const sl of slots) {
+          if (sl.dow !== dow) continue;
+          const t = dayMs + sl.hour * 3600000 + (sl.min || 0) * 60000;
+          if (t <= nowMs) continue;
+          if (activeSwDates && activeSwDates.length) {
+            const inActiveWeek = activeSwDates.some((wStart) => t >= wStart && t < wStart + 7 * 86400000);
+            if (!inActiveWeek) continue;
+          }
+          candidates.push(t);
+        }
+      }
+      candidates.sort((a, b) => a - b);
+      return candidates.length ? candidates[0] : null;
+    }
+
+    function getNextRaceTime(series, nowMs) {
+      const cad = (series.cad || "").trim();
+      const lower = cad.toLowerCase();
+
+      // Special case: Chili Bowl specific dates Dec 15-20, 2026
+      if (lower.includes("dec 15th")) {
+        const fixedDates = [
+          "2026-12-15T02:00:00Z", "2026-12-15T15:00:00Z",
+          "2026-12-16T02:00:00Z", "2026-12-16T15:00:00Z",
+          "2026-12-17T02:00:00Z", "2026-12-17T15:00:00Z",
+          "2026-12-18T02:00:00Z", "2026-12-18T15:00:00Z",
+          "2026-12-19T02:00:00Z", "2026-12-19T15:00:00Z",
+          "2026-12-20T02:00:00Z",
+        ].map((s) => Date.parse(s)).filter((t) => t > nowMs);
+        return fixedDates.length ? fixedDates[0] : null;
+      }
+
+      // Specific day-of-week GMT schedules
+      if (lower.includes("gmt")) {
+        const slots = [];
+        // Pattern A: "21 GMT Wed, 2 GMT Fri, 10 and 17 GMT Sat, 2 GMT Mon"
+        const reBefore = /([0-9,\s&and]+?)\s*gmt\s+(sun(?:days?)?|mon(?:days?)?|tue(?:sdays?)?|wed(?:nesdays?)?|thu(?:r(?:s(?:days?)?)?)?|fri(?:days?)?|sat(?:urdays?)?)/gi;
+        let m;
+        while ((m = reBefore.exec(cad)) !== null) {
+          const dow = DAY_MAP[m[2].toLowerCase()];
+          const hours = m[1].match(/\d+/g) || [];
+          for (const h of hours) slots.push({ dow, hour: Number(h), min: 0 });
+        }
+        // Pattern B: "Saturday at 4 & 15 GMT", "Sunday at 0 GMT, 20 GMT", "Saturdays 9 and 19 GMT", "Thursday 2 and 19 GMT"
+        if (!slots.length) {
+          const reAfter = /(sun(?:days?)?|mon(?:days?)?|tue(?:sdays?)?|wed(?:nesdays?)?|thu(?:r(?:s(?:days?)?)?)?|fri(?:days?)?|sat(?:urdays?)?)\s+(?:at\s+)?([0-9,\s&andgmt]+)/gi;
+          while ((m = reAfter.exec(cad)) !== null) {
+            const dow = DAY_MAP[m[1].toLowerCase()];
+            const hours = m[2].match(/\d+/g) || [];
+            for (const h of hours) slots.push({ dow, hour: Number(h), min: 0 });
+          }
+        }
+        if (slots.length) {
+          const isBiweekly = lower.includes("every other");
+          let activeSwDates = null;
+          if (isBiweekly) {
+            // Use the Tuesday season-week start for each week this series runs
+            activeSwDates = series.weeks.map((w) => Date.parse(WEEK_DATES[w.sw - 1].iso + "T00:00:00Z"));
+          }
+          return nextWeeklySlots(nowMs, slots, activeSwDates);
+        }
+      }
+
+      // If cadence has "Open Qualifier ... - Race ...", focus on the Race part
+      const racePart = lower.includes("- race ") ? lower.split("- race ")[1] : lower.split("|")[0];
+
+      // Every 30 minutes
+      if (racePart.includes("30 minutes") || racePart.includes("thirty minutes") || racePart.includes(":15 and :45") || racePart.includes(":15 & :45")) {
+        const mins = (racePart.includes("15") || racePart.includes("45")) ? [15, 45] : [0, 30];
+        return nextRepeatingSlot(nowMs, 1, mins, null);
+      }
+
+      // Every 2 hours
+      if (racePart.includes("2 hours")) {
+        let min = 0;
+        if (racePart.includes("15")) min = 15;
+        else if (racePart.includes("30")) min = 30;
+        else if (racePart.includes("45")) min = 45;
+        const parity = racePart.includes("odd") ? 1 : 0;
+        return nextRepeatingSlot(nowMs, 2, [min], parity);
+      }
+
+      // Every hour / hourly
+      if (racePart.includes("hour") || racePart.includes("hourly")) {
+        let min = 0;
+        if (racePart.includes("15")) min = 15;
+        else if (racePart.includes("30") || racePart.includes("half past")) min = 30;
+        else if (racePart.includes("45")) min = 45;
+        return nextRepeatingSlot(nowMs, 1, [min], null);
+      }
+
+      return null;
+    }
+
+    function formatCountdown(ms) {
+      if (ms <= 0) return "Starting now";
+      const totalSec = Math.floor(ms / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (days > 0) return `${days}d ${hrs}h ${mins}m`;
+      if (hrs > 0) return `${hrs}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
+      return `${mins}m ${String(secs).padStart(2, "0")}s`;
+    }
+
+    function formatLocalTime(ms) {
+      const d = new Date(ms);
+      const now = new Date();
+      const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+      const timeStr = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      if (sameDay) return timeStr;
+      const dayStr = d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+      return `${dayStr} · ${timeStr}`;
+    }
+
+    let soonTickerId = null;
+    function stopSoonTicker() {
+      if (soonTickerId !== null) {
+        clearInterval(soonTickerId);
+        soonTickerId = null;
+      }
+    }
+
+    function renderSoonView(items) {
+      stopSoonTicker();
+      const container = document.getElementById("schedule-container");
+      const sw = CURRENT_WEEK;
+      const wd = WEEK_DATES[sw - 1];
+      const nowMs = Date.now();
+
+      // Flatten consolidated items to individual series so each gets its own exact start time
+      const seenIds = new Set();
+      const entries = [];
+      for (const item of items) {
+        for (const s of item.members) {
+          if (seenIds.has(s.id)) continue;
+          seenIds.add(s.id);
+          if (state.classes.size > 0 && !state.classes.has(s.cls)) continue;
+          if (state.fixedOnly && !s.fixed) continue;
+          if (state.starredOnly && !state.starred.has(s.id)) continue;
+          if (state.ownedCarOnly && !hasOwnedCarForSeries(s, sw)) continue;
+
+          const mw = s.weeksBySw[sw];
+          if (state.ownedTrackOnly && (!mw || !isTrackOwned(mw.track))) continue;
+
+          const nextTs = getNextRaceTime(s, nowMs);
+          if (!nextTs) continue;
+
+          entries.push({
+            series: s,
+            parentItem: item,
+            mw,
+            nextTs,
+            isOff: !mw,
+          });
+        }
+      }
+
+      entries.sort((a, b) => a.nextTs - b.nextTs || a.series.name.localeCompare(b.series.name));
+
+      if (!entries.length) {
+        container.innerHTML = `
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 text-center">
+            <p class="text-sm font-medium">No upcoming races match your current filters</p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">Try adjusting your discipline, class, or ownership filters.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const cardsHtml = entries.map((e) => {
+        const s = e.series;
+        const diffMs = e.nextTs - nowMs;
+        const isImminent = !e.isOff && diffMs <= 30 * 60000;
+        const starred = state.starred.has(s.id);
+        const catBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded border font-medium cat-${s.cat}">${CAT_SHORT[s.cat] || s.cat}</span>`;
+        const trackObj = e.mw ? splitTrack(e.mw.track) : null;
+
+        return `
+          <article class="rounded-xl border p-3 flex flex-col justify-between gap-2 transition-colors ${
+            isImminent
+              ? "border-emerald-500/60 bg-[var(--card)] hover:border-emerald-500"
+              : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]/50"
+          }">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-1 flex-wrap">
+                  <span class="inline-flex items-center justify-center w-5 h-5 rounded text-[11px] font-bold border lic-${s.cls}">${s.cls}</span>
+                  ${catBadge}
+                  ${s.fixed ? `<span class="text-[10px] px-1.5 py-0.5 rounded border fixed-pill font-medium">Fixed</span>` : ""}
+                  ${e.isOff ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--accent)] text-[var(--muted-foreground)] font-medium">Off W${sw}</span>` : ""}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <div class="text-right leading-tight">
+                    <div class="soon-countdown text-xs font-bold tabular-nums ${isImminent ? "text-emerald-600 dark:text-emerald-400" : "text-[var(--primary)]"}" data-ts="${e.nextTs}">
+                      ${formatCountdown(diffMs)}
+                    </div>
+                    <div class="text-[10px] text-[var(--muted-foreground)] tabular-nums">${formatLocalTime(e.nextTs)}</div>
+                  </div>
+                  <button
+                    type="button"
+                    data-soon-sid="${s.id}"
+                    class="soon-star-btn text-base leading-none p-0.5 rounded shrink-0 ${starred ? "text-amber-400" : "text-[var(--muted-foreground)]/50 hover:text-amber-400"}"
+                    aria-label="Toggle star"
+                  >${starred ? "★" : "☆"}</button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                data-series-id="${s.id}"
+                data-sw="${sw}"
+                class="series-trigger text-left mt-1.5 block w-full text-sm font-semibold text-[var(--foreground)] hover:text-[var(--link)] leading-snug"
+              >
+                ${escapeHtml(s.name)}
+              </button>
+
+              ${e.isOff ? `
+                <div class="mt-2 rounded-lg bg-[var(--background)]/50 border border-dashed border-[var(--border)] px-2.5 py-1.5 text-center">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Off this week (Week ${sw})</span>
+                </div>
+              ` : `
+                <div
+                  data-series-id="${s.id}"
+                  data-sw="${sw}"
+                  class="series-trigger cursor-pointer mt-2 rounded-lg bg-[var(--background)]/75 border border-[var(--border)]/80 px-2.5 py-2"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(trackObj.main)}${ownedCheckHtml(e.mw.track)}</div>
+                      ${trackObj.cfg ? `<div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${escapeHtml(trackObj.cfg)}</div>` : ""}
+                    </div>
+                    <span class="text-xs font-medium text-[var(--foreground)] tabular-nums shrink-0">${escapeHtml(e.mw.len)}</span>
+                  </div>
+                  ${e.mw.weekCars ? `<div class="text-[11px] text-[var(--link)] mt-1">Cars: ${escapeHtml(e.mw.weekCars)}</div>` : ""}
+                </div>
+              `}
+            </div>
+            <div class="text-[11px] text-[var(--muted-foreground)] truncate" title="${escapeHtml(s.cad)}">${escapeHtml(s.cad)}</div>
+          </article>
+        `;
+      }).join("");
+
+      const regOpenCount = entries.filter((e) => !e.isOff && (e.nextTs - nowMs) <= 30 * 60000).length;
+      container.innerHTML = `
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] px-0.5">
+            <span>
+              <strong class="text-[var(--foreground)]">Starting Soon</strong> · Week ${sw} (${wd.short}) · ${entries.length} series · <span class="text-emerald-600 dark:text-emerald-400 font-medium">${regOpenCount} within 30 min</span>
+            </span>
+            <span class="text-[11px]">Times shown in your local timezone</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+
+      // Bind clicks
+      container.querySelectorAll(".series-trigger").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const s = SERIES_BY_ID.get(Number(el.dataset.seriesId));
+          const targetSw = el.dataset.sw ? Number(el.dataset.sw) : null;
+          if (s) openModal(buildSingleSeriesItem(s), targetSw);
+        });
+      });
+      container.querySelectorAll(".soon-star-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const sid = Number(btn.dataset.soonSid);
+          if (state.starred.has(sid)) state.starred.delete(sid);
+          else state.starred.add(sid);
+          saveStarred(state.starred);
+          render();
+        });
+      });
+
+      // Live 1-second ticker (updates text in-place; re-sorts cleanly when any race starts)
+      soonTickerId = setInterval(() => {
+        if (state.view !== "soon") {
+          stopSoonTicker();
+          return;
+        }
+        const now = Date.now();
+        let needsRerender = false;
+        container.querySelectorAll(".soon-countdown").forEach((el) => {
+          const ts = Number(el.dataset.ts);
+          const rem = ts - now;
+          if (rem <= 0) {
+            needsRerender = true;
+          } else {
+            el.textContent = formatCountdown(rem);
+          }
+        });
+        if (needsRerender) render();
+      }, 1000);
+    }
+
     function bindItemInteractions(container, items) {
       const byKey = new Map(items.map((it) => [it.key, it]));
       container.querySelectorAll(".star-btn").forEach((btn) => {
@@ -1770,16 +2113,22 @@
       }
       empty.classList.add("hidden");
 
-      if (state.view === "grid") {
-        renderGridView(filtered);
+      if (state.view === "soon") {
+        renderSoonView(filtered);
       } else {
-        renderWeekView(filtered);
+        stopSoonTicker();
+        if (state.view === "grid") {
+          renderGridView(filtered);
+        } else {
+          renderWeekView(filtered);
+        }
       }
     }
 
     // Event bindings
-    document.getElementById("btn-view-grid").addEventListener("click", () => { state.view = "grid"; render(); });
     document.getElementById("btn-view-week").addEventListener("click", () => { state.view = "week"; render(); });
+    document.getElementById("btn-view-grid").addEventListener("click", () => { state.view = "grid"; render(); });
+    document.getElementById("btn-view-soon").addEventListener("click", () => { state.view = "soon"; render(); });
 
     document.querySelectorAll(".cat-tab").forEach((el) => {
       el.addEventListener("click", () => { state.cat = el.dataset.cat; render(); });
