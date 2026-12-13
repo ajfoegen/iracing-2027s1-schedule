@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="iRacing 27S1" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cpath d='M16 44L26 20h10l-4 10h14l-4 14h-9l2-7H29l-4 7z' fill='%23fff'/%3E%3C/svg%3E" />
+  <title>iRacing 2027 Season 1 — Road Schedule</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Apply saved or system color scheme before paint to prevent flash
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('iracing_2027s1_theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.classList.toggle('light', !dark);
+    })();
+  </script>
+  <style>
+    :root, :root.light {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --accent: #f1f5f9;
+      --link: #2563eb;
+      color-scheme: light;
+    }
+    :root.dark {
+      --background: #0b1120;
+      --card: #111827;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --border: #1e293b;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --accent: #1e293b;
+      --link: #60a5fa;
+      color-scheme: dark;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+    }
+    /* License class accent badges that stay legible on both light & dark themes */
+    .lic-R { background: rgba(239, 68, 68, 0.16); color: #ef4444; border-color: rgba(239, 68, 68, 0.35); }
+    .lic-D { background: rgba(249, 115, 22, 0.16); color: #f97316; border-color: rgba(249, 115, 22, 0.35); }
+    .lic-C { background: rgba(234, 179, 8, 0.16); color: #ca8a04; border-color: rgba(234, 179, 8, 0.35); }
+    .lic-B { background: rgba(34, 197, 94, 0.16); color: #16a34a; border-color: rgba(34, 197, 94, 0.35); }
+    .lic-A { background: rgba(59, 130, 246, 0.16); color: #2563eb; border-color: rgba(59, 130, 246, 0.35); }
+    .dark .lic-C, :not(.light) .lic-C { color: #eab308; }
+    .dark .lic-B, :not(.light) .lic-B { color: #4ade80; }
+    .dark .lic-A, :not(.light) .lic-A { color: #60a5fa; }
+
+    .cat-SC { background: rgba(168, 85, 247, 0.14); color: #9333ea; border-color: rgba(168, 85, 247, 0.3); }
+    .cat-FC { background: rgba(6, 182, 212, 0.14); color: #0891b2; border-color: rgba(6, 182, 212, 0.3); }
+    .dark .cat-SC, :not(.light) .cat-SC { color: #c084fc; }
+    .dark .cat-FC, :not(.light) .cat-FC { color: #22d3ee; }
+
+    .rain-pill { background: rgba(56, 189, 248, 0.15); color: #0284c7; border-color: rgba(56, 189, 248, 0.3); }
+    .dark .rain-pill, :not(.light) .rain-pill { color: #38bdf8; }
+
+    .fixed-pill { background: rgba(245, 158, 11, 0.14); color: #b45309; border-color: rgba(245, 158, 11, 0.3); }
+    .dark .fixed-pill, :not(.light) .fixed-pill { color: #fbbf24; }
+
+    /* Hide scrollbars cleanly on horizontal pill strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Sticky table header & first column shadows */
+    .grid-table th.sticky-col,
+    .grid-table td.sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 15;
+    }
+    .grid-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .grid-table thead th.sticky-col {
+      z-index: 30;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen m-0 p-0">
+  <div id="app" class="max-w-[1600px] mx-auto px-3 sm:px-5 py-3 sm:py-4 space-y-3">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-[var(--foreground)]">
+            iRacing 2027 S1 · Road Schedule
+          </h1>
+          <span id="summary-badge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] font-medium"></span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          Sports Car &amp; Formula Car · Weeks 1–12 (Dec 15, 2026 – Mar 8, 2027)
+        </p>
+      </div>
+
+      <!-- View Switcher & Theme Toggle -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-theme" type="button" class="px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" title="Toggle light/dark theme" aria-label="Toggle theme">◐</button>
+        <div class="inline-flex rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5 text-xs shrink-0" role="tablist" aria-label="Schedule view">
+        <button id="btn-view-grid" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">
+          Season Grid
+        </button>
+        <button id="btn-view-week" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">
+          By Week
+        </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary Controls Row (compact on mobile) -->
+    <section class="space-y-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Discipline Tabs -->
+        <div class="inline-flex rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5 text-xs overflow-x-auto no-scrollbar shrink-0">
+          <button data-cat="ALL" class="cat-tab px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors">All Road</button>
+          <button data-cat="SC" class="cat-tab px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors">Sports Car</button>
+          <button data-cat="FC" class="cat-tab px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors">Formula</button>
+        </div>
+
+        <!-- Search -->
+        <div class="relative flex-1 min-w-[160px]">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search series, track, or car..."
+            class="w-full text-xs pl-8 pr-7 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--primary)]"
+          />
+          <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <button id="clear-search" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-xs px-1" aria-label="Clear search">✕</button>
+        </div>
+
+        <!-- Mobile Filters Toggle -->
+        <button id="mobile-filter-toggle" type="button" class="sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M3 6h18M7 12h10M10 18h4"></path>
+          </svg>
+          <span>Filters</span>
+          <span id="mobile-filter-count" class="hidden px-1.5 py-0.2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-[11px] font-semibold"></span>
+        </button>
+      </div>
+
+      <!-- Secondary Filters (collapsible on <640px, always visible on sm+) -->
+      <div id="secondary-filters" class="hidden sm:flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs text-[var(--muted-foreground)] mr-0.5">Class:</span>
+          <button data-cls="ALL" class="cls-btn text-xs px-2 py-1 rounded-md border font-medium transition-colors">All</button>
+          <button data-cls="R" class="cls-btn text-xs px-2 py-1 rounded-md border font-medium transition-colors">R</button>
+          <button data-cls="D" class="cls-btn text-xs px-2 py-1 rounded-md border font-medium transition-colors">D</button>
+          <button data-cls="C" class="cls-btn text-xs px-2 py-1 rounded-md border font-medium transition-colors">C</button>
+          <button data-cls="B" class="cls-btn text-xs px-2 py-1 rounded-md border font-medium transition-colors">B</button>
+          <button data-cls="A" class="cls-btn text-xs px-2 py-1 rounded-md border font-medium transition-colors">A</button>
+
+          <span class="hidden sm:inline-block w-px h-4 bg-[var(--border)] mx-1"></span>
+
+          <button id="toggle-rain" type="button" class="filter-chip text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-medium transition-colors">
+            Rain Possible
+          </button>
+          <button id="toggle-fixed" type="button" class="filter-chip text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-medium transition-colors">
+            Fixed Setup
+          </button>
+          <button id="toggle-starred" type="button" class="filter-chip text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-medium transition-colors">
+            ★ Starred <span id="starred-count" class="ml-0.5 opacity-80"></span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label class="inline-flex items-center gap-2 text-xs text-[var(--foreground)] cursor-pointer select-none bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1">
+            <input id="toggle-consolidate" type="checkbox" checked class="accent-[var(--primary)] rounded cursor-pointer" />
+            <span class="font-medium">Consolidate shared schedules</span>
+          </label>
+          <button id="reset-filters" type="button" class="hidden text-xs text-[var(--link)] hover:underline px-1">
+            Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Week Selector Strip (Visible in By Week mode) -->
+    <section id="week-strip-wrap" class="hidden">
+      <div class="flex items-center gap-1.5">
+        <button id="week-prev" type="button" class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)] shrink-0 text-xs" aria-label="Previous week">◀</button>
+        <div id="week-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1"></div>
+        <button id="week-next" type="button" class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)] shrink-0 text-xs" aria-label="Next week">▶</button>
+      </div>
+    </section>
+
+    <!-- Main Content Container -->
+    <main id="schedule-container" class="min-w-0"></main>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-12 px-4 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+      <p class="text-sm font-medium text-[var(--foreground)]">No matching road series found</p>
+      <p class="text-xs text-[var(--muted-foreground)] mt-1">Try clearing your search or adjusting class/weather filters.</p>
+      <button id="empty-reset" type="button" class="mt-3 text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">
+        Reset Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Detail Modal / Mobile Bottom Sheet -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" role="dialog" aria-modal="true">
+    <div class="bg-[var(--background)] border border-[var(--border)] rounded-t-2xl sm:rounded-xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-start justify-between gap-3 px-4 py-3 border-b border-[var(--border)] bg-[var(--card)] shrink-0">
+        <div id="modal-header" class="min-w-0"></div>
+        <button id="modal-close" type="button" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)] text-sm shrink-0" aria-label="Close details">✕</button>
+      </div>
+      <div id="modal-body" class="overflow-y-auto p-4 space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    // Verified 2027 Season 1 Road Schedule Dataset (71 series: 48 Sports Car, 23 Formula Car)
+    const RAW_DATA = {"T":["Lime Rock Park - Grand Prix","Circuito de Navarra - Speed Circuit","Virginia International Raceway - North Course","Summit Point Raceway - Summit Point Raceway","Okayama International Circuit - Full Course","Circuit de Lédenon","Winton Motor Raceway - National Circuit","Okayama International Circuit - Short","Oulton Park Circuit - Fosters","Charlotte Motor Speedway - Roval 2025","Motorsport Arena Oschersleben - Grand Prix","Tsukuba Circuit - 2000 Full","Circuit des 24 Heures du Mans - Bugatti Circuit","Brands Hatch Circuit - Grand Prix","Mobility Resort Motegi - East","Circuit Zolder - Grand Prix","Sandown International Motor Raceway","Cadwell Park Circuit - Full","MotorLand Aragón - Grand Prix","Oulton Park Circuit - International","Circuit Paul Ricard - Grand Prix - Short","Rudskogen Motorsenter","Circuito de Navarra - Speed Circuit - Medium","Oran Park Raceway - Grand Prix","Sebring International Raceway - Club","Virginia International Raceway - Full Course","Oulton Park Circuit - Island Historic","Donington Park Racing Circuit - Grand Prix","Hungaroring","Mount Panorama Circuit","Silverstone Circuit - National","Suzuka International Racing Course - Grand Prix","[Legacy] Phoenix Raceway - 2008 - Road Course","Daytona International Speedway - Road Course","Adelaide Street Circuit","Circuit de Barcelona Catalunya - National","Autódromo José Carlos Pace - Grand Prix","Autódromo Hermanos Rodríguez - Grand Prix Historic","Watkins Glen International - Cup","WeatherTech Raceway at Laguna Seca - 2026","Circuit Gilles Villeneuve","Nürburgring Nordschleife - Industriefahrten","Mid-Ohio Sports Car Course - Full Course","Circuit de Spa-Francorchamps - Grand Prix Pits","Road America - Full Course","Donington Park Racing Circuit - National","Nürburgring Grand-Prix-Strecke - Grand Prix","Road America - Short East","Tsukuba Circuit - 1000 Full","Virginia International Raceway - Patriot Course","Summit Point Raceway - Jefferson Circuit","Charlotte Motor Speedway - Infield Road Course","Chicago Street Course - 2023 Cup","Lime Rock Park - Classic","Watkins Glen International - Boot","Nürburgring Grand-Prix-Strecke - BES/WEC","Algarve International Circuit - Grand Prix","Circuit des 24 Heures du Mans - 24 Heures du Mans","Oulton Park Circuit - Intl w/no Chicanes","Sebring International Raceway - International","Knockhill Racing Circuit - International","Road America - Short West","Snetterton Circuit - 200","Nürburgring Combined - Gesamtstrecke 24h","Circuit Zolder - Alternate","Circuit Paul Ricard - East","Virginia International Raceway - Grand Course","Autódromo Hermanos Rodríguez - Grand Prix","Autodromo Internazionale del Mugello - Short","New Hampshire Motor Speedway - Road Course with South Oval","Circuit de Barcelona Catalunya - Historic","Algarve International Circuit - Moto","Charlotte Motor Speedway - Roval No Chicanes","Brands Hatch Circuit - Indy","Hockenheimring Baden-Württemberg - Short A","Snetterton Circuit - 300","Circuit Zandvoort - Grand Prix","Red Bull Ring - Grand Prix","Charlotte Motor Speedway - Roval 2019","Road Atlanta - Short","Circuit Paul Ricard - Grand Prix","Miami International Autodrome - Grand Prix","Long Beach Street Circuit","Hockenheimring Baden-Württemberg - National B","Autodromo Nazionale Monza - Grand Prix","St. Petersburg Grand Prix - Grand Prix","Hockenheimring Baden-Württemberg - Grand Prix","Silverstone Circuit - International","Autodromo Internazionale del Mugello - Grand Prix","Canadian Tire Motorsports Park","Autódromo Hermanos Rodríguez - National Historic","Silverstone Circuit - Grand Prix","Oulton Park Circuit - Intl w/out Brittens","EchoPark Speedway (Atlanta) - Road - 2008","Road Atlanta - Full Course","Thruxton Circuit","Sachsenring","Auto Club Speedway - Competition","Homestead Miami Speedway - Road Course B","Circuit de Nevers Magny-Cours - Grand Prix","Shell V-Power Motorsport Park at The Bend - International Circuit","Circuit Paul Ricard - Grand Prix - No Chicane","Circuit de Spa-Francorchamps - Endurance","Indianapolis Motor Speedway - Road Course","Sonoma Raceway - Cup Short","Fuji International Speedway - Grand Prix","Circuito de Jerez - Ángel Nieto - Grand Prix","Phillip Island Circuit","Detroit Grand Prix at Belle Isle - Belle Isle","MotorLand Aragón - Outer","Autodromo Internazionale Enzo e Dino Ferrari - Grand Prix","Sonoma Raceway - Cup Long","Circuit of the Americas - Grand Prix","Misano World Circuit Marco Simoncelli - Grand Prix","Mobility Resort Motegi - Grand Prix","Shell V-Power Motorsport Park at The Bend - GT Circuit","Watkins Glen International - Classic Boot","Winton Motor Raceway - Club Circuit","Watkins Glen International - Classic","Barber Motorsports Park","Circuit de Barcelona Catalunya - Grand Prix","Charlotte Motor Speedway - Infield Road Course Long","Autodromo Nazionale Monza - Combined without chicanes","Oran Park Raceway - Moto","Summit Point Raceway - Short","Nürburgring Combined - Gesamtstrecke Long","Charlotte Motor Speedway - Legends Oval","Indianapolis Motor Speedway - Bike - 2009","Indianapolis Motor Speedway - Road Course - 2009","Tsukuba Circuit - 1000 Outer","EchoPark Speedway (Atlanta) - Oval - 2008","iRacing Superspeedway","Kentucky Speedway - Oval","Iowa Speedway - Oval - 2011 - Oval - 2011","Circuit de Spa-Francorchamps - Grand Prix Pits - 2010","Circuit Park Zandvoort - Grand Prix - 2009","Circuit de Spa-Francorchamps - Bike","The Milwaukee Mile - Road","Portland International Raceway - Full Circuit","[Legacy] Silverstone Circuit - 2008 - Grand Prix","Daytona International Speedway - Oval","Qualcomm Circuit (Naval Base Coronado)","Fuji International Speedway - No Chicane","World Wide Technology Raceway (Gateway) - Oval","Auto Club Speedway - Oval","Pocono Raceway","Phoenix Raceway - Oval"],"N":["All dry events, Standing start, Local advisory cautions, Qual scrutiny - Permissive.","All dry events, Standing start, Local enforced cautions, Qual scrutiny - Permissive.","Rain possible, Rolling start, Local enforced cautions, Qual scrutiny - Moderate.","Rain possible, Standing start, Cautions disabled, Qual scrutiny - Lenient.","Rain possible, Standing start, Local enforced cautions, Qual scrutiny - Moderate.","Rain possible, Rolling start, Local enforced cautions, Qual scrutiny - Lenient.","All dry events, Grid by class, Rolling start, Local enforced cautions, Qual scrutiny - Lenient.","All dry events, Detached qual, Grid by class, Rolling start, Local enforced cautions, Qual scrutiny - Lenient.","Rain possible, Rolling start, Cautions disabled, Qual scrutiny - Moderate.","All dry events, Standing start, Local advisory cautions, Qual scrutiny - Lenient.","Rain possible, Detached qual, Rolling start, Local enforced cautions, Qual scrutiny - Moderate.","Rain possible, Grid by class, Rolling start, Local enforced cautions, Qual scrutiny - Permissive.","Rain possible, Grid by class, Rolling start, Local enforced cautions, Min 1 driver, Max 16 drivers, Drive Fair Share - Declare drivers, Qual scrutiny - Permissive.","Rain possible (chances between 75% and 100%), Rolling start, Local enforced cautions, Qual scrutiny - Moderate.","All dry events, Standing start, Local enforced cautions, Qual scrutiny - Lenient.","Rain possible, Standing start, Cautions disabled, Qual scrutiny - Moderate.","Rain possible, Standing start, Local enforced cautions, Qual scrutiny - Lenient.","Rain possible, Detached qual, Grid by class, Rolling start, Local enforced cautions, Qual scrutiny - Lenient.","Rain possible, Rolling start, Local enforced cautions, Min 1 driver, Max 16 drivers, Drive Fair Share - Declare drivers, Qual scrutiny - Moderate.","Rain possible, Grid by class, Rolling start, Start zone, Local enforced cautions, Qual scrutiny - Moderate.","Rain possible, Grid by class, Rolling start, Local enforced cautions, Qual scrutiny - Moderate.","Rain possible, Detached qual, Grid by class, Rolling start, Local enforced cautions, Qual scrutiny - Moderate.","Rain possible, Detached qual, Standing start, Local enforced cautions, Qual scrutiny - Strict.","Rain possible, Standing start, Local enforced cautions, Qual scrutiny - Strict.","All dry events, Grid by class, Rolling start, Local enforced cautions, Qual scrutiny - Moderate.","All dry events, Detached qual, Grid by class, Rolling start, Local enforced cautions, Qual scrutiny - Moderate.","Rain possible, Detached qual, Standing start, Local enforced cautions, Qual scrutiny - Moderate.","All dry events, Detached qual, Rolling start, Local advisory cautions, Qual scrutiny - Strict.","Rain possible, Detached qual, Rolling start, Local advisory cautions, Qual scrutiny - Strict.","Rain possible, Grid by class, Rolling start, Start zone, Local advisory cautions, Qual scrutiny - Moderate.","All dry events, Rolling start, Local enforced cautions, Qual scrutiny - Moderate.","Rain possible, Grid by class, Rolling start, Start zone, Local enforced cautions, Min 2 drivers, Max 16 drivers, Drive Fair Share - Declare drivers, Qual scrutiny - Strict.","Rain possible, Rolling start, Local enforced cautions, Qual scrutiny - Strict.","Rain possible, Grid by class, Rolling start, Start zone, Local enforced cautions, Min 1 driver, Max 16 drivers, Drive Fair Share - Declare drivers, Qual scrutiny - Strict.","Rain possible, Standing start, Local advisory cautions, Qual scrutiny - Lenient.","Rain possible, Detached qual, Standing start, Local enforced cautions, Qual scrutiny - Lenient.","All dry events, Rolling start, Local advisory cautions, Qual scrutiny - Lenient.","All dry events, Rolling start, Cautions disabled, Qual scrutiny - Lenient.","All dry events, Rolling start, Full course cautions, Single-file Maintain, Qual scrutiny - Moderate.","All dry events, Standing start, Local advisory cautions, Qual scrutiny - Moderate.","All dry events, Standing start, Local enforced cautions, Qual scrutiny - Moderate.","Rain possible, Detached qual, Standing start, Local advisory cautions, Qual scrutiny - Moderate.","Rain possible, Standing start, Local advisory cautions, Qual scrutiny - Moderate.","All dry events, Rolling start, Cautions disabled, Qual scrutiny - Moderate.","Rain possible, Standing start, Local advisory cautions, Qual scrutiny - Strict.","67°F/19°C, All dry events, Rolling start, Local enforced cautions, Qual scrutiny - Strict.","65°F/19°C, All dry events, Rolling start, Full course cautions, Single-file Maintain, Qual scrutiny - Strict.","65°F/18°C, Rain chance 32% (14% before session), Rolling start, Local enforced cautions, Qual scrutiny - Strict.","74°F/23°C, All dry events, Rolling start, Full course cautions, Single-file Maintain, Qual scrutiny - Strict.","71°F/22°C, All dry events, Rolling start, Local enforced cautions, Qual scrutiny - Strict.","71°F/21°C, All dry events, Rolling start, Full course cautions, Single-file Maintain, Qual scrutiny - Strict.","76°F/25°C, All dry events, Rolling start, Local enforced cautions, Qual scrutiny - Strict.","65°F/18°C, Rain chance 33% (100% before session), Rolling start, Local enforced cautions, Qual scrutiny - Strict.","70°F/21°C, All dry events, Rolling start, Full course cautions, Single-file Maintain, Qual scrutiny - Strict.","74°F/24°C, All dry events, Rolling start, Local enforced cautions, Qual scrutiny - Strict.","66°F/19°C, All dry events, Rolling start, Cautions disabled, Qual scrutiny - Moderate.","66°F/19°C, All dry events, Rolling start, Full course cautions, Single-file Maintain, Qual scrutiny - Moderate.","67°F/20°C, All dry events, Rolling start, Cautions disabled, Qual scrutiny - Moderate.","81°F/27°C, All dry events, Rolling start, Full course cautions, Single-file Maintain, Qual scrutiny - Moderate.","70°F/21°C, All dry events, Rolling start, Cautions disabled, Qual scrutiny - Moderate.","75°F/24°C, All dry events, Rolling start, Full course cautions, Single-file Maintain, Qual scrutiny - Moderate.","71°F/22°C, All dry events, Rolling start, Cautions disabled, Qual scrutiny - Moderate.","67°F/20°C, All dry events, Rolling start, Full course cautions, Single-file Maintain, Qual scrutiny - Moderate.","65°F/18°C, All dry events, Rolling start, Cautions disabled, Qual scrutiny - Moderate.","75°F/24°C, All dry events, Rolling start, Cautions disabled, Qual scrutiny - Moderate.","71°F/21°C, All dry events, Rolling start, Cautions disabled, Qual scrutiny - Moderate.","All dry events, Standing start, Local enforced cautions, Qual scrutiny - Strict."],"L":["","RENC: fuel: 70%; GR86: fuel: 60%; BMWM2R: fuel: 75%; MX5: fuel: 75%","MX5: fuel: 65%","P718: fuel: 80%; M570S: fuel: 80%; AMV4: fuel: 80%; MGT4: fuel: 80%; BMWGT4: fuel: 80%; FMGT4: fuel: 80%","A90: fuel: 85%","FGT: fuel: 78%; ARX: fuel: 75%; C6R GT1: fuel: 84%; AM1: fuel: 84%","SR10: fuel: 66%","SFMG3: fuel: 45%; SCCG3: fuel: 45%","M4GT3: fuel: 50%; MGT3E: fuel: 50%; 992R: fuel: 50%; F296: fuel: 50%; AEVO2: fuel: 50%; CZ06: fuel: 50%; FMGT3: fuel: 50%; 720GT3: fuel: 50%; NSXE22: fuel: 50%; AMGT3: fuel: 50%; LTMGT3: fuel: 50%","FGT7: fuel: 50%; 488E: fuel: 50%; RSR: fuel: 50%; BMWM8: fuel: 50%; C8R: fuel: 50%","BMWGTP: fuel: 50%; CGTP: fuel: 50%; AGTP: fuel: 50%; PGTP: fuel: 50%; F499P: fuel: 50%; AMGTPV: fuel: 50%; P217: fuel: 68%; M4GT3: fuel: 50%; MGT3E: fuel: 50%; 992R: fuel: 50%; F296: fuel: 50%; CZ06: fuel: 50%; FMGT3: fuel: 50%; 720GT3: fuel: 50%; NSXE22: fuel: 50%; AMGT3: fuel: 50%; LTMGT3: fuel: 50%","M4GT3: fuel: 50%; MGT3E: fuel: 50%; 992R: fuel: 50%; F296: fuel: 50%; CZ06: fuel: 50%; FMGT3: fuel: 50%; 720GT3: fuel: 50%; NSXE22: fuel: 50%; AMGT3: fuel: 50%; LTMGT3: fuel: 50%; BMWGTP: fuel: 65%; CGTP: fuel: 65%; AGTP: fuel: 65%; PGTP: fuel: 65%; F499P: fuel: 65%; AMGTPV: fuel: 65%; P217: fuel: 80%","IR18: 3 tire sets","MW13: fuel: 55%"],"E":["12 mins","15 mins","25 mins","4 laps","35 mins","20 mins","3 laps","120 mins","13 laps","12 laps","10 laps","20 laps","19 laps","29 laps","22 laps","30 mins","180 mins","40 mins","60 mins","16 laps","14 laps","17 laps","15 laps","50 mins","18 laps","23 laps","26 laps","32 laps","21 laps","35 laps","30 laps","31 laps","27 laps","36 laps","360 mins","45 mins","160 mins","8 laps","60 laps","9 laps","11 laps","45 laps","80 laps","50 laps","100 laps","25 laps","7 laps","41 laps","47 laps","24 laps","28 laps","37 laps","125 laps","133 laps","150 laps","46 laps","42 laps","33 laps"],"S":[[33,0,"R","BMW M2 Cup by Vero Motion","BMW M2 Racing (G87)",0,"Rookie (1.0) --> Pro/WC (4.0)","Races every 30 minutes at :15 & :45","6|12|4","No incident DT penalties. DQ at 17 incidents.",49,[[1,0,0,0,0,0],[2,1,0,0,0,0],[3,2,0,0,0,0],[4,3,0,0,0,0],[5,4,0,0,0,0],[6,5,0,0,0,0],[7,6,0,0,0,0],[8,7,0,0,0,0],[9,8,0,0,0,0],[10,9,0,0,0,0],[11,10,0,0,0,0],[12,11,0,0,0,0]]],[34,0,"R","Global Mazda MX-5 Cup by Fanatec","Global Mazda MX-5 Cup",0,"Rookie (1.0) --> Pro/WC (4.0)","Races every 30 minutes at :00 & :30","6|12|4","No incident DT penalties. DQ at 17 incidents.",50,[[1,0,0,0,1,0],[2,1,0,0,1,0],[3,2,0,0,1,0],[4,3,0,0,1,0],[5,4,0,0,1,0],[6,5,0,0,1,0],[7,6,0,0,1,0],[8,7,0,0,1,0],[9,8,0,0,1,0],[10,9,0,0,1,0],[11,10,0,0,1,0],[12,11,0,0,1,0]]],[35,0,"D","BMW M Power Challenge","BMW M2 Racing (G87)",4,"Rookie (4.0) --> Pro/WC (4.0)","Races every hour at :15 past","6|20|4","No incident DT penalties. DQ at 17 incidents.",51,[[1,12,1,1,2,0],[2,13,1,1,2,0],[3,14,1,1,2,0],[4,3,1,1,2,0],[5,15,1,1,2,0],[6,16,1,1,2,0],[7,17,1,1,2,0],[8,18,1,1,2,0],[9,19,1,1,2,0],[10,4,1,1,2,0],[11,20,1,1,2,0],[12,21,1,1,2,0]]],[36,0,"D","Caterham Academy Challenge","Caterham Academy",4,"Rookie (4.0) --> Pro/WC (4.0)","Races every hour at :00","6|24|4","No incident DT penalties. DQ at 17 incidents.",52,[[1,3,1,1,3,0],[2,7,1,1,3,0],[3,6,1,1,3,0],[4,22,1,1,3,0],[5,11,1,1,3,0],[6,5,1,1,3,0],[7,10,1,1,3,0],[8,0,1,1,3,0],[9,21,1,1,3,0],[10,2,1,1,3,0],[11,8,1,1,3,0],[12,23,1,1,3,0]]],[37,0,"D","Clio Cup","Renault Clio",4,"Rookie (4.0) --> Pro/WC (4.0)","Races every hour at :00","6|20|4","No incident DT penalties. DQ at 17 incidents.",53,[[1,4,1,1,4,0],[2,13,1,1,4,0],[3,24,1,1,4,0],[4,25,1,1,4,0],[5,26,1,1,4,0],[6,27,1,1,4,0],[7,3,1,1,4,0],[8,28,1,1,4,0],[9,21,1,1,4,0],[10,29,1,1,4,0],[11,23,1,1,4,0],[12,30,1,1,4,0]]],[38,0,"D","Ford Mustang Challenge by Skip Barber","Ford Mustang GT4",4,"Rookie (4.0) --> Pro/WC (4.0)","Races every hour at :45 past","6|20|4","No incident DT penalties. DQ at 17 incidents.",54,[[1,3,1,1,5,0],[2,31,1,1,5,0],[3,1,1,1,5,0],[4,30,1,1,5,0],[5,32,1,1,5,0],[6,33,1,1,5,0],[7,21,1,1,5,0],[8,34,1,1,5,0],[9,35,1,1,5,0],[10,36,1,1,5,0],[11,37,1,1,5,0],[12,38,1,1,5,0]]],[39,0,"D","Global Sports Car Challenge by Fanatec","Cadillac CTS-V Racecar, Kia Optima",0,"Rookie (4.0) --> Pro/WC (4.0)","Races every hour at :30 past","6|25|4","No incident DT penalties. DQ at 17 incidents.",55,[[1,5,2,0,6,0],[2,39,2,0,6,0],[3,40,2,0,6,0],[4,41,3,0,7,0],[5,11,2,0,6,0],[6,42,2,0,6,0],[7,43,4,0,6,0],[8,33,2,0,6,0],[9,44,2,0,6,0],[10,45,2,0,6,0],[11,10,2,0,6,0],[12,46,2,0,6,0]]],[40,0,"D","Legends Road Cup by Go Motorsports Shop","Legends Ford '34 Coupe",4,"Rookie (4.0) --> Pro/WC (4.0)","Races every hour at :30 past","6|16|4","No incident DT penalties. DQ at 17 incidents.",56,[[1,47,1,1,8,0],[2,48,1,1,8,0],[3,22,1,1,8,0],[4,49,1,1,8,0],[5,50,1,1,8,0],[6,0,1,1,8,0],[7,51,1,1,8,0],[8,13,1,1,8,0],[9,32,1,1,8,0],[10,21,1,1,8,0],[11,26,1,1,8,0],[12,52,1,1,8,0]]],[41,0,"D","Mission R Challenge","Porsche Mission R",0,"Rookie (4.0) --> Pro/WC (4.0)","Races every 2 hours on the hour","6|25|4","No incident DT penalties. DQ at 17 incidents.",57,[[1,53,5,0,9,0],[2,54,5,0,9,0],[3,47,5,0,9,0],[4,25,5,0,9,0],[5,55,5,0,9,0],[6,56,5,0,9,0],[7,4,5,0,9,0],[8,57,5,0,9,0],[9,29,5,0,9,0],[10,58,5,0,9,0],[11,59,5,0,9,0],[12,36,5,0,9,0]]],[42,0,"D","NASCAR Euro Series","EURO NASCAR V8GP",4,"Rookie (4.0) --> Pro/WC (4.0)","Races every hour at :15 after","6|30|4","No incident DT penalties. DQ at 17 incidents.",58,[[1,60,5,1,2,0],[2,61,5,1,2,0],[3,5,5,1,2,0],[4,62,5,1,2,0],[5,42,5,1,2,0],[6,45,5,1,2,0],[7,4,5,1,2,0],[8,63,6,1,10,0],[9,21,5,1,2,0],[10,40,5,1,2,0],[11,34,5,1,2,0],[12,64,5,1,2,0]]],[43,0,"D","Production Car Challenge by Sim-Lab","BMW M2 Racing (G87), Global Mazda MX-5 Cup, Renault Clio, Toyota GR86",4,"Rookie (4.0) --> Pro/WC (4.0)","Races every hour at :30 past","6|44|4","No incident DT penalties. DQ at 17 incidents.",59,[[1,11,2,1,11,0],[2,65,2,1,11,0],[3,66,2,1,11,0],[4,67,2,1,11,0],[5,68,2,1,11,0],[6,32,2,1,11,0],[7,69,2,1,11,0],[8,4,2,1,11,0],[9,70,2,1,11,0],[10,44,2,1,11,0],[11,9,2,1,11,0],[12,59,2,1,11,0]]],[44,0,"D","Production Endurance Challenge","Renault Clio, Toyota GR86, BMW M2 Racing (G87), Global Mazda MX-5 Cup",6,"Rookie (4.0) --> Pro/WC (4.0), Team racing","Races Friday at 19 GMT, Saturday at 7 GMT, Sunday at 18 GMT","6|60|4","Penalty at 25 incidents, and every 10 after. No incident DQ.",60,[[1,11,7,1,12,1,"2026-12-18"],[2,65,7,1,12,1,"2026-12-25"],[3,25,7,1,12,1,"2027-01-01"],[4,67,7,1,12,1,"2027-01-08"],[5,68,7,1,12,1,"2027-01-15"],[6,32,7,1,12,1,"2027-01-22"],[7,69,7,1,12,1,"2027-01-29"],[8,4,7,1,12,1,"2027-02-05"],[9,70,7,1,12,1,"2027-02-12"],[10,44,7,1,12,1,"2027-02-19"],[11,9,7,1,12,1,"2027-02-26"],[12,59,7,1,12,1,"2027-03-05"]]],[45,0,"D","Rain Master Challenge by Podium 1","Global Mazda MX-5 Cup",4,"Rookie (4.0) --> Pro/WC (4.0)","Races every hour at :15","6|20|4","No incident DT penalties. DQ at 17 incidents.",62,[[1,0,1,1,13,0],[2,1,1,1,13,0],[3,2,1,1,13,0],[4,3,1,1,13,0],[5,4,1,1,13,0],[6,5,1,1,13,0],[7,6,1,1,13,0],[8,7,1,1,13,0],[9,8,1,1,13,0],[10,9,1,1,13,0],[11,10,1,1,13,0],[12,11,1,1,13,0]]],[46,0,"D","Spec Racer Ford Challenge","SCCA Spec Racer Ford",0,"Rookie (4.0) --> Pro/WC (4.0)","Races every hour at :45 past","6|20|4","No incident DT penalties. DQ at 17 incidents.",63,[[1,1,8,0,14,0],[2,33,9,0,14,0],[3,19,8,0,14,0],[4,44,10,0,14,0],[5,23,11,0,14,0],[6,71,8,0,14,0],[7,72,12,0,14,0],[8,73,13,0,14,0],[9,16,12,0,14,0],[10,29,10,0,14,0],[11,74,14,0,14,0],[12,75,9,0,14,0]]],[47,0,"D","TCR Virtual Challenge","Hyundai Elantra N TCR, Honda Civic Type R TCR, Hyundai Veloster N TCR, Audi RS3 LMS Gen2 TCR",4,"Rookie (4.0) --> Pro/WC (4.0)","Races every 2 hours at :45","6|20|4","Penalty every 17 incidents. DQ at 25 incidents.",64,[[1,58,5,1,15,0],[2,4,5,1,15,0],[3,33,5,1,15,0],[4,29,5,1,15,0],[5,11,5,1,15,0],[6,36,5,1,15,0],[7,76,5,1,15,0],[8,27,5,1,15,0],[9,25,5,1,15,0],[10,77,5,1,15,0],[11,34,5,1,15,0],[12,55,5,1,15,0]]],[48,0,"D","TCR Virtual Challenge (Fixed)","Hyundai Elantra N TCR, Honda Civic Type R TCR, Hyundai Veloster N TCR, Audi RS3 LMS Gen2 TCR",5,"Rookie (4.0) --> Pro/WC (4.0)","Races every 2 hours at :45","6|20|4","No incident DT penalties. DQ at 17 incidents.",65,[[1,58,5,1,16,0],[2,4,5,1,16,0],[3,33,5,1,16,0],[4,29,5,1,16,0],[5,11,5,1,16,0],[6,36,5,1,16,0],[7,76,5,1,16,0],[8,45,5,1,16,0],[9,2,5,1,16,0],[10,77,5,1,16,0],[11,34,5,1,16,0],[12,55,5,1,16,0]]],[49,0,"D","Toyota GR86 Cup by SIMAGIC","Toyota GR86",4,"Rookie (4.0) --> Pro/WC (4.0)","Races every 30 minutes at :15 and :45 past","6|20|4","No incident DT penalties. DQ at 17 incidents.",66,[[1,25,1,1,2,0],[2,77,1,1,2,0],[3,24,1,1,2,0],[4,78,1,1,2,0],[5,38,1,1,2,0],[6,29,1,1,2,0],[7,4,1,1,2,0],[8,33,1,1,2,0],[9,73,1,1,2,0],[10,19,1,1,2,0],[11,79,1,1,2,0],[12,43,1,1,2,0]]],[50,0,"D","Track Day","Formula Vee - Classic, Formula Vee - Sabre, Formula Vee - Conqueror, Skip Barber Formula 2000, BMW M2 Racing (G87), Toyota GR86, Renault Clio, Global Mazda MX-5 Cup, Caterham 420R, Hyundai Elantra N TCR, Honda Civic Type R TCR, Hyundai Veloster N TCR, Audi RS3 LMS Gen2 TCR, Ford Mustang FR500S",4,"Rookie (4.0) --> Pro/WC (4.0)","Open Qualifier every hour at :15 after - Race every hour at :45 after","6|60|4","No incident DT penalties. DQ at 17 incidents.",67,[[1,80,2,1,17,0],[2,19,2,1,17,0],[3,81,2,1,17,0],[4,73,2,1,17,0],[5,82,2,1,17,0],[6,60,2,1,17,0],[7,43,2,1,17,0],[8,83,2,1,17,0],[9,69,2,1,17,0],[10,84,2,1,17,0],[11,12,2,1,17,0],[12,4,2,1,17,0]]],[51,0,"C","Advanced Mazda MX-5 Cup by Heusinkveld","Global Mazda MX-5 Cup",4,"Class D (4.0) --> Pro/WC (4.0)","Races every hour at :15 past","6|26|4","Penalty every 17 incidents. DQ at 25 incidents.",68,[[1,11,15,1,4,2],[2,12,15,1,4,2],[3,59,15,1,4,2],[4,85,15,1,4,2],[5,36,15,1,4,2],[6,20,15,1,4,2],[7,38,15,1,4,2],[8,5,15,1,4,2],[9,56,15,1,4,2],[10,52,15,1,4,2],[11,21,15,1,4,2],[12,44,15,1,4,2]]],[52,0,"C","Caterham 420R Cup","Caterham 420R",4,"Class D (4.0) --> Pro/WC (4.0)","Races every hour at :30","6|32|4","No incident DT penalties. DQ at 17 incidents.",69,[[1,27,5,1,15,0],[2,19,5,1,15,0],[3,20,5,1,15,0],[4,13,5,1,15,0],[5,76,5,1,15,0],[6,86,5,1,15,0],[7,60,5,1,15,0],[8,87,5,1,15,0],[9,15,5,1,15,0],[10,10,5,1,15,0],[11,12,5,1,15,0],[12,43,5,1,15,0]]],[53,0,"C","Ferrari 296 Challenge","Ferrari 296 Challenge",4,"Class D (4.0) --> Pro/WC (4.0)","Races every hour at :15 after","6|30|4","No incident DT penalties. DQ at 17 incidents.",70,[[1,88,5,1,2,0],[2,89,5,1,2,0],[3,1,5,1,2,0],[4,33,5,1,2,0],[5,4,5,1,2,0],[6,77,5,1,2,0],[7,29,5,1,2,0],[8,21,5,1,2,0],[9,72,5,1,2,0],[10,90,5,1,2,0],[11,5,5,1,2,0],[12,59,5,1,2,0]]],[54,0,"C","GT Endurance Series by Simucube","BMW M4 GT3 EVO, Mercedes-AMG GT3 2020, Porsche 911 GT3 R (992), Ferrari 296 GT3, Audi R8 LMS EVO II GT3, Chevrolet Corvette Z06 GT3.R, Ford Mustang GT3, McLaren 720S GT3 EVO, Acura NSX GT3 EVO 22, Aston Martin Vantage GT3 EVO, Lamborghini Temerario GT3",6,"Class D (4.0) --> Pro/WC (4.0), Team racing","Races Saturdays 9 and 19 GMT and Sundays 17 GMT","6|60|4","Penalty every 25 incidents. DQ at 32 incidents.",71,[[1,84,16,1,18,0,"2026-12-19"],[2,44,16,1,18,0,"2026-12-26"],[3,80,16,1,18,0,"2027-01-02"],[4,54,16,1,18,0,"2027-01-09"],[5,46,16,1,18,0,"2027-01-16"],[6,33,16,1,18,0,"2027-01-23"],[7,91,16,1,18,0,"2027-01-30"],[8,43,16,1,18,0,"2027-02-06"],[9,85,16,1,18,0,"2027-02-13"],[10,77,16,1,18,0,"2027-02-20"],[11,29,16,1,18,0,"2027-02-27"],[12,57,16,1,18,0,"2027-03-06"]]],[55,0,"C","GT4 Falken Tyre Challenge","Porsche 718 Cayman GT4 Clubsport MR, McLaren 570S GT4, Aston Martin Vantage GT4, Mercedes-AMG GT4, BMW M4 G82 GT4 Evo, Ford Mustang GT4",4,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours at :30 past","6|30|4","No incident DT penalties. DQ at 17 incidents.",72,[[1,86,5,1,5,0],[2,4,5,1,5,0],[3,81,5,1,5,0],[4,29,5,1,5,0],[5,33,5,1,5,0],[6,36,5,1,5,0],[7,80,5,1,5,0],[8,45,5,1,5,0],[9,92,5,1,5,0],[10,77,5,1,5,0],[11,59,5,1,5,0],[12,55,5,1,5,0]]],[56,0,"C","IMSA Michelin Pilot Challenge","Porsche 718 Cayman GT4 Clubsport MR, McLaren 570S GT4, Aston Martin Vantage GT4, Mercedes-AMG GT4, BMW M4 G82 GT4 Evo, Ford Mustang GT4, Hyundai Elantra N TCR, Honda Civic Type R TCR, Hyundai Veloster N TCR, Audi RS3 LMS Gen2 TCR",4,"Class D (4.0) --> Pro/WC (4.0)","Races every other Saturday at 4 & 15 GMT and Sunday at 0 GMT, 20 GMT","6|40|2","Penalty every 17 incidents. DQ at 25 incidents.",73,[[2,4,7,1,19,3,"2026-12-26"],[4,29,7,1,19,3,"2027-01-09"],[6,36,7,1,19,3,"2027-01-23"],[8,45,7,1,19,3,"2027-02-06"],[10,77,7,1,19,3,"2027-02-20"],[12,55,7,1,19,3,"2027-03-06"]]],[57,0,"C","IMSA Sportscar Endurance Challenge","Porsche 718 Cayman GT4 Clubsport MR, McLaren 570S GT4, Aston Martin Vantage GT4, Mercedes-AMG GT4, BMW M4 G82 GT4 Evo, Ford Mustang GT4, Ligier JS P320",4,"Class D (4.0) --> Pro/WC (4.0)","Races every other Saturday at 4 & 15 GMT and Sunday at 0 GMT, 20 GMT","6|40|2","Penalty every 17 incidents. DQ at 25 incidents.",74,[[1,86,7,1,19,3,"2026-12-19"],[3,81,7,1,19,3,"2027-01-02"],[5,33,7,1,19,3,"2027-01-16"],[7,80,7,1,19,3,"2027-01-30"],[9,92,7,1,19,3,"2027-02-13"],[11,59,7,1,19,3,"2027-02-27"]]],[58,0,"C","IMSA Vintage Series","Audi 90 GTO, Nissan GTP ZX-T",4,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours on the hour","6|55|4","Penalty every 17 incidents. DQ at 25 incidents.",75,[[1,25,17,1,20,4],[2,13,17,1,20,4],[3,93,17,1,20,4],[4,94,18,1,20,4],[5,95,17,1,20,4],[6,96,17,1,20,4],[7,97,17,1,20,4],[8,56,17,1,20,4],[9,98,17,1,20,4],[10,63,18,1,21,4],[11,22,17,1,20,4],[12,37,17,1,20,4]]],[59,0,"C","iRacing Porsche Cup - Fixed by CONSPIT","Porsche 911 Cup (992.2)",5,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours at :45 past","6|25|4","Penalty every 17 incidents. DQ at 25 incidents.",76,[[1,63,6,1,22,0],[2,36,19,1,23,0],[3,31,8,1,23,0],[4,54,20,1,23,0],[5,15,21,1,23,0],[6,99,19,1,23,0],[7,27,19,1,23,0],[8,39,12,1,23,0],[9,70,22,1,23,0],[10,40,19,1,23,0],[11,19,19,1,23,0],[12,100,20,1,23,0]]],[60,0,"C","iRacing Porsche Cup by CONSPIT","Porsche 911 Cup (992.2)",4,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours at :45 past","6|25|4","Penalty every 17 incidents. DQ at 25 incidents.",77,[[1,63,6,1,22,0],[2,36,19,1,23,0],[3,31,8,1,23,0],[4,54,20,1,23,0],[5,15,21,1,23,0],[6,99,19,1,23,0],[7,27,19,1,23,0],[8,39,12,1,23,0],[9,70,22,1,23,0],[10,40,19,1,23,0],[11,19,19,1,23,0],[12,100,20,1,23,0]]],[61,0,"C","LMP3 Trophy","Ligier JS P320",4,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours at :30 past","6|20|4","Penalty every 17 incidents. DQ at 25 incidents.",78,[[1,86,5,1,2,0],[2,4,5,1,2,0],[3,81,5,1,2,0],[4,29,5,1,2,0],[5,33,5,1,2,0],[6,36,5,1,2,0],[7,80,5,1,2,0],[8,45,5,1,2,0],[9,92,5,1,2,0],[10,77,5,1,2,0],[11,59,5,1,2,0],[12,55,5,1,2,0]]],[62,0,"C","Proto-GT Challenge","Ford GT GT2, HPD ARX-01c, Chevrolet Corvette C6.R GT1, Aston Martin DBR9 GT1",0,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours at :45 past","6|40|4","Penalty every 17 incidents. DQ at 25 incidents.",79,[[1,44,15,0,24,5],[2,78,15,0,24,5],[3,101,15,0,24,5],[4,63,3,0,25,5],[5,33,23,0,24,5],[6,94,15,0,24,5],[7,102,15,0,24,5],[8,29,15,0,24,5],[9,54,15,0,24,5],[10,57,23,0,24,5],[11,56,15,0,24,5],[12,25,15,0,24,5]]],[63,0,"C","Radical Esports Cup","Radical SR10",4,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours on the hour","6|28|4","Penalty every 17 incidents. DQ at 25 incidents.",81,[[1,40,21,1,4,6],[2,25,22,1,4,6],[3,103,12,1,4,6],[4,82,11,1,4,6],[5,104,24,1,4,6],[6,41,3,1,26,6],[7,88,22,1,4,6],[8,1,19,1,4,6],[9,56,22,1,4,6],[10,95,25,1,4,6],[11,105,19,1,4,6],[12,29,8,1,4,6]]],[64,0,"C","Ring Meister by LVRY","See race week for cars in use that week.",12,"Class D (4.0) --> Pro/WC (4.0)","Races on every hour on the hour | Qualifying every hour at :30","6|30|4","Penalty every 17 incidents. DQ at 25 incidents.",82,[[1,41,6,0,27,0,"","Radical SR10"],[2,41,6,0,27,0,"","Street Stock - Panther C1, Street Stock - Casino M2, Street Stock - Eagle T3"],[3,41,6,1,28,0,"","BMW M4 GT3 EVO, Mercedes-AMG GT3 2020, Porsche 911 GT3 R (992), Ferrari 296 GT3, Audi R8 LMS EVO II GT3, Chevrolet Corvette Z06 GT3.R, Ford Mustang GT3, McLaren 720S GT3 EVO, Acura NSX GT3 EVO 22, Aston Martin Vantage GT3 EVO, Lamborghini Temerario GT3"],[4,41,6,1,28,0,"","Hyundai Elantra N TCR, Honda Civic Type R TCR, Hyundai Veloster N TCR, Audi RS3 LMS Gen2 TCR"],[5,41,6,1,28,0,"","Audi 90 GTO"],[6,41,6,1,28,0,"","Caterham Academy"],[7,41,6,0,27,0,"","Dallara F3"],[8,41,6,1,28,0,"","Global Mazda MX-5 Cup"],[9,41,6,1,28,0,"","Ray FF1600"],[10,41,6,0,27,0,"","Cadillac CTS-V Racecar"],[11,41,6,1,28,0,"","Porsche 718 Cayman GT4 Clubsport MR, McLaren 570S GT4, Aston Martin Vantage GT4, Mercedes-AMG GT4, BMW M4 G82 GT4 Evo, Ford Mustang GT4"],[12,41,6,1,28,0,"","Ligier JS P320"]]],[65,0,"C","Sports Car Challenge by Falken Tyre","Ligier JS P320, Porsche 718 Cayman GT4 Clubsport MR, McLaren 570S GT4, Aston Martin Vantage GT4, Mercedes-AMG GT4, BMW M4 G82 GT4 Evo, Ford Mustang GT4",4,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours at :30 past","6|40|4","Penalty every 17 incidents. DQ at 25 incidents.",83,[[1,86,15,1,29,0],[2,4,15,1,29,0],[3,81,15,1,29,0],[4,29,15,1,29,0],[5,33,15,1,29,0],[6,36,15,1,29,0],[7,80,15,1,29,0],[8,45,15,1,29,0],[9,92,15,1,29,0],[10,77,15,1,29,0],[11,59,15,1,29,0],[12,55,15,1,29,0]]],[66,0,"C","Stock Car Brasil","Stock Car Brasil Chevrolet Cruze, Stock Car Brasil Toyota Corolla",0,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours at :45","6|28|4","Penalty at 17 incidents, and every 8 after. No incident DQ.",84,[[1,36,5,0,30,0],[2,20,5,0,30,0],[3,15,5,0,30,0],[4,17,5,0,30,0],[5,16,5,0,30,0],[6,0,5,0,30,0],[7,19,5,0,30,0],[8,12,5,0,30,0],[9,67,5,0,30,0],[10,106,5,0,30,0],[11,94,5,0,30,0],[12,9,5,0,30,0]]],[67,0,"C","Supercars Series","Supercars Ford Mustang Gen 3, Supercars Chevrolet Camaro Gen 3",4,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours at :15 past","6|32|4","Penalty every 17 incidents. DQ at 25 incidents.",85,[[1,107,26,1,4,7],[2,38,27,1,4,7],[3,6,26,1,4,7],[4,100,28,1,4,7],[5,44,12,1,4,7],[6,16,29,1,4,7],[7,82,30,1,4,7],[8,85,31,1,4,7],[9,34,13,1,4,7],[10,108,32,1,4,7],[11,23,33,1,4,7],[12,29,21,1,4,7]]],[68,0,"C","Supercars Series - Australian Servers","Supercars Ford Mustang Gen 3, Supercars Chevrolet Camaro Gen 3",4,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours at :15 past","6|32|4","Penalty every 17 incidents. DQ at 25 incidents.",86,[[1,107,26,1,4,7],[2,38,27,1,4,7],[3,6,26,1,4,7],[4,100,28,1,4,7],[5,44,12,1,4,7],[6,16,29,1,4,7],[7,82,30,1,4,7],[8,85,31,1,4,7],[9,34,13,1,4,7],[10,108,32,1,4,7],[11,23,33,1,4,7],[12,29,21,1,4,7]]],[69,0,"B","Global Endurance Tour","BMW M Hybrid V8 (Evo), Cadillac V-Series.R GTP, Acura ARX-06 GTP, Porsche 963 GTP, Ferrari 499P, Aston Martin Valkyrie AMR-LMH, BMW M4 GT3 EVO, Mercedes-AMG GT3 2020, Porsche 911 GT3 R (992), Ferrari 296 GT3, Chevrolet Corvette Z06 GT3.R, Ford Mustang GT3, McLaren 720S GT3 EVO, Acura NSX GT3 EVO 22, Aston Martin Vantage GT3 EVO, Lamborghini Temerario GT3, Dallara P217",6,"Class C (4.0) --> Pro/WC (4.0), Team racing","Races every other Saturday at 7, 18 GMT and Sunday at 14 GMT","10|50|2","Penalty at 35 incidents, and every 10 after. DQ at 255 incidents.",87,[[2,80,34,1,31,0,"2026-12-26"],[4,89,34,1,31,0,"2027-01-09"],[6,109,34,1,31,0,"2027-01-23"],[8,110,34,1,31,0,"2027-02-06"],[10,36,34,1,31,0,"2027-02-20"],[12,43,34,1,31,0,"2027-03-06"]]],[70,0,"B","GT Sprint Series by Simucube","BMW M4 GT3 EVO, Mercedes-AMG GT3 2020, Porsche 911 GT3 R (992), Ferrari 296 GT3, Audi R8 LMS EVO II GT3, Chevrolet Corvette Z06 GT3.R, Ford Mustang GT3, McLaren 720S GT3 EVO, Acura NSX GT3 EVO 22, Aston Martin Vantage GT3 EVO, Lamborghini Temerario GT3",4,"Class C (4.0) --> Pro/WC (4.0)","Races every 2 hours on the hour","6|30|4","Penalty every 17 incidents. DQ at 25 incidents.",88,[[1,84,17,1,32,8],[2,44,17,1,32,8],[3,80,17,1,32,8],[4,54,17,1,32,8],[5,46,17,1,32,8],[6,33,17,1,32,8],[7,91,17,1,32,8],[8,43,17,1,32,8],[9,85,17,1,32,8],[10,77,17,1,32,8],[11,29,17,1,32,8],[12,57,17,1,32,8]]],[71,0,"B","GT3 Challenge Fixed by Fanatec","BMW M4 GT3 EVO, Mercedes-AMG GT3 2020, Porsche 911 GT3 R (992), Ferrari 296 GT3, Audi R8 LMS EVO II GT3, Chevrolet Corvette Z06 GT3.R, Ford Mustang GT3, McLaren 720S GT3 EVO, Acura NSX GT3 EVO 22, Aston Martin Vantage GT3 EVO, Lamborghini Temerario GT3",5,"Class C (4.0) --> Pro/WC (4.0)","Races every 2 hours at :15 past","6|20|4","Penalty every 17 incidents. DQ at 25 incidents.",91,[[1,84,5,1,32,8],[2,44,5,1,32,8],[3,0,5,1,32,8],[4,54,5,1,32,8],[5,46,5,1,32,8],[6,33,5,1,32,8],[7,91,5,1,32,8],[8,43,5,1,32,8],[9,85,5,1,32,8],[10,77,5,1,32,8],[11,29,5,1,32,8],[12,57,5,1,32,8]]],[72,0,"B","GT3 Regional Tour by SensitHaptics - Americas","BMW M4 GT3 EVO, Mercedes-AMG GT3 2020, Porsche 911 GT3 R (992), Ferrari 296 GT3, Audi R8 LMS EVO II GT3, Chevrolet Corvette Z06 GT3.R, Ford Mustang GT3, McLaren 720S GT3 EVO, Acura NSX GT3 EVO 22, Aston Martin Vantage GT3 EVO, Lamborghini Temerario GT3",4,"Class C (4.0) --> Pro/WC (4.0)","Races every hour at :45 past","6|20|4","Penalty every 17 incidents. DQ at 25 incidents.",94,[[1,25,5,1,32,8],[2,94,5,1,32,8],[3,82,5,1,32,8],[4,42,5,1,32,8],[5,85,5,1,32,8],[6,33,5,1,32,8],[7,44,5,1,32,8],[8,54,5,1,32,8],[9,111,5,1,32,8],[10,39,5,1,32,8],[11,112,5,1,32,8],[12,89,5,1,32,8]]],[73,0,"B","GT3 Regional Tour by SensitHaptics - Europe","BMW M4 GT3 EVO, Mercedes-AMG GT3 2020, Porsche 911 GT3 R (992), Ferrari 296 GT3, Audi R8 LMS EVO II GT3, Chevrolet Corvette Z06 GT3.R, Ford Mustang GT3, McLaren 720S GT3 EVO, Acura NSX GT3 EVO 22, Aston Martin Vantage GT3 EVO, Lamborghini Temerario GT3",4,"Class C (4.0) --> Pro/WC (4.0)","Races every hour at :45 past","6|20|4","Penalty every 17 incidents. DQ at 25 incidents.",97,[[1,13,5,1,32,8],[2,84,5,1,32,8],[3,86,5,1,32,8],[4,43,5,1,32,8],[5,110,5,1,32,8],[6,80,5,1,32,8],[7,77,5,1,32,8],[8,46,5,1,32,8],[9,15,5,1,32,8],[10,19,5,1,32,8],[11,113,5,1,32,8],[12,91,5,1,32,8]]],[74,0,"B","GT3 Regional Tour by SensitHaptics-Asia Pacific","BMW M4 GT3 EVO, Mercedes-AMG GT3 2020, Porsche 911 GT3 R (992), Ferrari 296 GT3, Audi R8 LMS EVO II GT3, Chevrolet Corvette Z06 GT3.R, Ford Mustang GT3, McLaren 720S GT3 EVO, Acura NSX GT3 EVO 22, Aston Martin Vantage GT3 EVO, Lamborghini Temerario GT3",4,"Class C (4.0) --> Pro/WC (4.0)","Races every hour at :45 past","6|20|4","Penalty every 17 incidents. DQ at 25 incidents.",100,[[1,4,5,1,32,8],[2,31,5,1,32,8],[3,105,5,1,32,8],[4,23,5,1,32,8],[5,114,5,1,32,8],[6,34,5,1,32,8],[7,11,5,1,32,8],[8,107,5,1,32,8],[9,6,5,1,32,8],[10,16,5,1,32,8],[11,29,5,1,32,8],[12,115,5,1,32,8]]],[75,0,"B","GTE Sprint Series","Ford GTE, Ferrari 488 GTE, Porsche 911 RSR, BMW M8 GTE, Chevrolet Corvette C8.R GTE",4,"Class C (4.0) --> Pro/WC (4.0)","Races every 2 hours on the hour","6|30|4","Penalty every 17 incidents. DQ at 25 incidents.",103,[[1,57,35,1,32,9],[2,33,18,1,32,9],[3,36,35,1,32,9],[4,29,35,1,32,9],[5,59,35,1,32,9],[6,44,35,1,32,9],[7,77,35,1,32,9],[8,91,18,1,32,9],[9,54,35,1,32,9],[10,15,35,1,32,9],[11,110,35,1,32,9],[12,39,35,1,32,9]]],[76,0,"B","IMSA Endurance Series","Dallara P217, BMW M4 GT3 EVO, Mercedes-AMG GT3 2020, Porsche 911 GT3 R (992), Ferrari 296 GT3, Chevrolet Corvette Z06 GT3.R, Ford Mustang GT3, McLaren 720S GT3 EVO, Acura NSX GT3 EVO 22, Aston Martin Vantage GT3 EVO, Lamborghini Temerario GT3, BMW M Hybrid V8 (Evo), Cadillac V-Series.R GTP, Acura ARX-06 GTP, Porsche 963 GTP, Ferrari 499P, Aston Martin Valkyrie AMR-LMH",6,"Class C (4.0) --> Pro/WC (4.0), Team racing","Races every other Saturday at 2, 7, 18 GMT and Sunday at 14 GMT","10|50|2","Penalty at 25 incidents, and every 10 after. No incident DQ.",105,[[1,116,36,1,33,0,"2026-12-19"],[3,114,36,1,33,0,"2027-01-02"],[5,33,36,1,33,0,"2027-01-16"],[7,86,36,1,33,0,"2027-01-30"],[9,88,36,1,33,0,"2027-02-13"],[11,44,36,1,33,0,"2027-02-27"]]],[77,0,"B","LMP2 Challenge (Fixed)","Dallara P217",5,"Class C (4.0) --> Pro/WC (4.0)","Races every 2 hours at :00","6|20|4","No incident DT penalties. DQ at 17 incidents.",106,[[1,116,5,1,2,0],[2,80,5,1,2,0],[3,114,5,1,2,0],[4,89,5,1,2,0],[5,109,5,1,2,0],[6,33,5,1,2,0],[7,86,5,1,2,0],[8,110,5,1,2,0],[9,88,5,1,2,0],[10,36,5,1,2,0],[11,44,5,1,2,0],[12,43,5,1,2,0]]],[78,0,"B","Prototype Challenge (Fixed)","BMW M Hybrid V8 (Evo), Cadillac V-Series.R GTP, Acura ARX-06 GTP, Porsche 963 GTP, Ferrari 499P, Aston Martin Valkyrie AMR-LMH",5,"Class C (4.0) --> Pro/WC (4.0)","Races every 2 hours at :00","6|20|4","No incident DT penalties. DQ at 17 incidents.",107,[[1,116,5,1,2,0],[2,80,5,1,2,0],[3,114,5,1,2,0],[4,89,5,1,2,0],[5,109,5,1,2,0],[6,33,5,1,2,0],[7,86,5,1,2,0],[8,110,5,1,2,0],[9,88,5,1,2,0],[10,36,5,1,2,0],[11,44,5,1,2,0],[12,43,5,1,2,0]]],[79,0,"A","IMSA iRacing Series - Fixed by GO Fast","BMW M Hybrid V8 (Evo), Cadillac V-Series.R GTP, Acura ARX-06 GTP, Porsche 963 GTP, Ferrari 499P, Aston Martin Valkyrie AMR-LMH, Dallara P217, BMW M4 GT3 EVO, Mercedes-AMG GT3 2020, Porsche 911 GT3 R (992), Ferrari 296 GT3, Chevrolet Corvette Z06 GT3.R, Ford Mustang GT3, McLaren 720S GT3 EVO, Acura NSX GT3 EVO 22, Aston Martin Vantage GT3 EVO, Lamborghini Temerario GT3",5,"Class B (4.0) --> Pro/WC (4.0)","Races every 2 hours at :45 past","10|50|4","Penalty every 17 incidents. DQ at 25 incidents.",109,[[1,116,4,1,19,10],[2,80,4,1,19,10],[3,114,4,1,19,10],[4,89,4,1,19,10],[5,109,4,1,19,10],[6,33,4,1,19,10],[7,86,4,1,19,10],[8,110,4,1,19,10],[9,88,4,1,19,10],[10,36,4,1,19,10],[11,44,4,1,19,10],[12,43,4,1,19,10]]],[80,0,"A","IMSA iRacing Series by GO Fast","BMW M4 GT3 EVO, Mercedes-AMG GT3 2020, Porsche 911 GT3 R (992), Ferrari 296 GT3, Chevrolet Corvette Z06 GT3.R, Ford Mustang GT3, McLaren 720S GT3 EVO, Acura NSX GT3 EVO 22, Aston Martin Vantage GT3 EVO, Lamborghini Temerario GT3, BMW M Hybrid V8 (Evo), Cadillac V-Series.R GTP, Acura ARX-06 GTP, Porsche 963 GTP, Ferrari 499P, Aston Martin Valkyrie AMR-LMH, Dallara P217",4,"Class B (4.0) --> Pro/WC (4.0)","Races every 2 hours at :45 past","10|50|4","Penalty every 17 incidents. DQ at 25 incidents.",114,[[1,116,35,1,19,11],[2,80,35,1,19,11],[3,114,35,1,19,11],[4,89,35,1,19,11],[5,109,35,1,19,11],[6,33,35,1,19,11],[7,86,35,1,19,11],[8,110,35,1,19,11],[9,88,35,1,19,11],[10,36,35,1,19,11],[11,44,35,1,19,11],[12,43,35,1,19,11]]],[81,1,"R","Formula 1600 Rookie Series by Asetek Racing","Ray FF1600",0,"Rookie (1.0) --> Pro/WC (4.0)","Races every 30 minutes at :15 & :45","6|12|4","No incident DT penalties. DQ at 17 incidents.",119,[[1,19,0,0,1,0],[2,10,0,0,1,0],[3,21,0,0,1,0],[4,3,0,0,1,0],[5,117,0,0,1,0],[6,22,0,0,1,0],[7,2,0,0,1,0],[8,0,0,0,1,0],[9,4,0,0,1,0],[10,11,0,0,1,0],[11,5,0,0,1,0],[12,23,0,0,1,0]]],[82,1,"R","Formula Vee Series","Formula Vee - Classic, Formula Vee - Sabre, Formula Vee - Conqueror",0,"Rookie (1.0) --> Pro/WC (4.0)","Races every 30 minutes at :00 & 30","6|12|4","No incident DT penalties. DQ at 17 incidents.",120,[[1,19,0,0,1,0],[2,10,0,0,1,0],[3,21,0,0,1,0],[4,3,0,0,1,0],[5,117,0,0,1,0],[6,22,0,0,1,0],[7,2,0,0,1,0],[8,0,0,0,1,0],[9,4,0,0,1,0],[10,11,0,0,1,0],[11,5,0,0,1,0],[12,23,0,0,1,0]]],[83,1,"D","FIA F4 Esports Regional Tour - America","FIA F4",4,"Rookie (4.0) --> Pro/WC (4.0)","Races every hour at :15","6|26|4","No incident DT penalties. DQ at 17 incidents.",121,[[1,53,1,1,23,0],[2,59,1,1,23,0],[3,89,1,1,23,0],[4,3,1,1,23,0],[5,118,1,1,23,0],[6,42,1,1,23,0],[7,44,1,1,23,0],[8,2,1,1,23,0],[9,85,1,1,23,0],[10,119,1,1,23,0],[11,0,1,1,23,0],[12,40,1,1,23,0]]],[84,1,"D","FIA F4 Esports Regional Tour - Asia Pacific","FIA F4",4,"Rookie (4.0) --> Pro/WC (4.0)","Races every hour at :30","6|26|4","No incident DT penalties. DQ at 17 incidents.",122,[[1,6,1,1,23,0],[2,31,1,1,23,0],[3,16,1,1,23,0],[4,11,1,1,23,0],[5,107,1,1,23,0],[6,114,1,1,23,0],[7,29,1,1,23,0],[8,4,1,1,23,0],[9,34,1,1,23,0],[10,100,1,1,23,0],[11,23,1,1,23,0],[12,105,1,1,23,0]]],[85,1,"D","FIA F4 Esports Regional Tour - Europe","FIA F4",4,"Rookie (4.0) --> Pro/WC (4.0)","Races every hour at :45","6|26|4","No incident DT penalties. DQ at 17 incidents.",123,[[1,19,1,1,23,0],[2,77,1,1,23,0],[3,45,1,1,23,0],[4,22,1,1,23,0],[5,30,1,1,23,0],[6,12,1,1,23,0],[7,86,1,1,23,0],[8,10,1,1,23,0],[9,96,1,1,23,0],[10,18,1,1,23,0],[11,62,1,1,23,0],[12,80,1,1,23,0]]],[86,1,"D","FIA Formula 4 Challenge (Fixed)","FIA F4",5,"Rookie (4.0) --> Pro/WC (4.0)","Races every hour at :00","6|24|4","No incident DT penalties. DQ at 17 incidents.",124,[[1,3,1,1,34,0],[2,80,1,1,34,0],[3,12,1,1,34,0],[4,75,1,1,34,0],[5,44,1,1,34,0],[6,13,1,1,34,0],[7,31,1,1,34,0],[8,21,1,1,34,0],[9,82,1,1,34,0],[10,113,1,1,34,0],[11,11,1,1,34,0],[12,120,1,1,34,0]]],[87,1,"D","Motorsport UK FF 1600 Trophy","Ray FF1600",4,"Rookie (4.0) --> Pro/WC (4.0)","Races every hour at :45","6|20|4","No incident DT penalties. DQ at 17 incidents.",125,[[1,121,5,1,16,0],[2,122,5,1,16,0],[3,1,5,1,16,0],[4,36,5,1,16,0],[5,66,5,1,16,0],[6,29,5,1,16,0],[7,87,5,1,16,0],[8,75,5,1,16,0],[9,46,5,1,16,0],[10,31,5,1,16,0],[11,123,5,1,16,0],[12,43,5,1,16,0]]],[88,1,"D","Skip Barber Race Series","Skip Barber Formula 2000",4,"Rookie (4.0) --> Pro/WC (4.0)","Races at every hour at :15","6|23|4","No incident DT penalties. DQ at 17 incidents.",126,[[1,124,25,1,16,0],[2,125,6,1,35,0],[3,29,10,1,16,0],[4,26,19,1,16,0],[5,2,22,1,16,0],[6,79,14,1,16,0],[7,1,9,1,16,0],[8,54,9,1,16,0],[9,4,20,1,16,0],[10,43,37,1,16,0],[11,5,22,1,16,0],[12,108,20,1,16,0]]],[89,1,"D","US Open Wheel D - USF 2000 Series (Fixed)","USF 2000",1,"Rookie (4.0) --> Pro/WC (4.0)","Races every hour at :30","6|18|4","No incident DT penalties. DQ at 17 incidents.",127,[[1,118,8,0,36,0],[2,126,38,0,37,0],[3,127,39,0,36,0],[4,53,24,0,36,0],[5,2,40,0,36,0],[6,72,8,0,36,0],[7,4,10,0,36,0],[8,22,20,0,36,0],[9,61,8,0,36,0],[10,128,10,0,36,0],[11,129,41,0,36,0],[12,85,9,0,36,0]]],[90,1,"C","Dallara Formula iR","Dallara iR-01",0,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours on the hour","6|30|4","Penalty every 17 incidents. DQ at 25 incidents.",128,[[1,130,42,0,38,0],[2,46,15,0,39,0],[3,22,15,0,39,0],[4,131,43,0,38,0],[5,88,15,0,39,0],[6,47,15,0,39,0],[7,91,15,0,39,0],[8,132,42,0,38,0],[9,23,15,0,39,0],[10,56,15,0,39,0],[11,108,15,0,39,0],[12,133,44,0,38,0]]],[91,1,"C","Formula C - Dallara F3 Series - by Thrustmaster","Dallara F3",0,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours at :15 past","6|30|4","Penalty every 17 incidents. DQ at 25 incidents.",129,[[1,91,2,0,40,0],[2,84,2,0,40,0],[3,80,2,0,40,0],[4,28,2,0,40,0],[5,85,2,0,40,0],[6,134,2,0,40,0],[7,135,2,0,40,0],[8,55,2,0,40,0],[9,77,2,0,40,0],[10,86,2,0,40,0],[11,23,2,0,40,0],[12,25,2,0,40,0]]],[92,1,"C","Formula C - Super Formula Lights","Super Formula Lights",4,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours at :45 past","6|28|4","Penalty every 17 incidents. DQ at 25 incidents.",130,[[1,70,15,1,4,0],[2,56,15,1,4,0],[3,12,15,1,4,0],[4,84,15,1,4,0],[5,59,15,1,4,0],[6,25,15,1,4,0],[7,44,15,1,4,0],[8,76,15,1,4,0],[9,10,15,1,4,0],[10,91,15,1,4,0],[11,39,15,1,4,0],[12,136,15,1,4,0]]],[93,1,"C","Formula C - Super Formula Lights (Fixed)","Super Formula Lights",5,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours at :45 past","6|28|4","Penalty every 17 incidents. DQ at 25 incidents.",131,[[1,70,5,1,4,0],[2,56,5,1,4,0],[3,12,5,1,4,0],[4,84,5,1,4,0],[5,59,5,1,4,0],[6,25,5,1,4,0],[7,44,5,1,4,0],[8,76,5,1,4,0],[9,10,5,1,4,0],[10,91,5,1,4,0],[11,39,5,1,4,0],[12,136,5,1,4,0]]],[94,1,"C","Formula C -Dallara F3 Series by Thrustmaster (Fixed)","Dallara F3",1,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours at :15 past","6|30|4","Penalty every 17 incidents. DQ at 25 incidents.",132,[[1,91,2,0,40,0],[2,84,2,0,40,0],[3,80,2,0,40,0],[4,28,2,0,40,0],[5,85,2,0,40,0],[6,134,2,0,40,0],[7,135,2,0,40,0],[8,55,2,0,40,0],[9,77,2,0,40,0],[10,86,2,0,40,0],[11,23,2,0,40,0],[12,25,2,0,40,0]]],[95,1,"C","Indy NXT Road Series (Fixed)","Dallara IL-15",5,"Class D (4.0) --> Pro/WC (4.0)","Races every hour at :00","6|24|4","Penalty every 17 incidents. DQ at 25 incidents.",133,[[1,29,40,1,2,0],[2,3,11,1,2,0],[3,137,28,1,2,0],[4,43,10,1,2,0],[5,44,40,1,2,0],[6,23,28,1,2,0],[7,138,11,1,2,0],[8,39,21,1,2,0],[9,21,24,1,2,0],[10,86,20,1,2,0],[11,42,24,1,2,0],[12,85,12,1,2,0]]],[96,1,"C","iRacing Lotus 79 Grand Prix Series","Lotus 79",4,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours at :30 past","6|38|4","Penalty every 17 incidents. DQ at 25 incidents.",134,[[1,40,45,1,4,0],[2,139,14,1,4,0],[3,46,11,1,4,0],[4,86,45,1,4,0],[5,70,45,1,4,0],[6,31,28,1,4,0],[7,28,25,1,4,0],[8,44,28,1,4,0],[9,25,25,1,4,0],[10,84,25,1,4,0],[11,59,28,1,4,0],[12,43,24,1,4,0]]],[97,1,"C","Lotus 49 Grand Prix Legends","Lotus 49",4,"Class D (4.0) --> Pro/WC (4.0)","Races every 2 hours at :30 past","6|50|4","Penalty every 17 incidents. DQ at 25 incidents.",135,[[1,41,46,1,41,0],[2,110,11,1,42,0],[3,53,47,1,42,0],[4,113,28,1,42,0],[5,109,28,1,42,0],[6,140,48,0,43,0],[7,42,49,1,42,0],[8,141,19,1,42,0],[9,142,28,1,42,0],[10,59,21,1,42,0],[11,23,27,1,42,0],[12,30,29,1,42,0]]],[98,1,"B","Formula B - Super Formula Series (Fixed)","Super Formula SF23 - Toyota, Super Formula SF23 - Honda",5,"Class C (4.0) --> Pro/WC (4.0)","Races every 2 hours at :30 past","6|25|4","Penalty every 17 incidents. DQ at 25 incidents.",136,[[1,91,8,1,44,0],[2,80,9,1,44,0],[3,4,21,1,44,0],[4,84,20,1,44,0],[5,46,8,1,44,0],[6,36,19,1,44,0],[7,112,9,1,44,0],[8,70,22,1,44,0],[9,88,20,1,44,0],[10,44,9,1,44,0],[11,76,19,1,44,0],[12,43,40,1,44,0]]],[99,1,"B","Formula B - Super Formula Series","Super Formula SF23 - Toyota, Super Formula SF23 - Honda",4,"Class C (4.0) --> Pro/WC (4.0)","Races every 2 hours at :30 past","6|25|4","Penalty every 17 incidents. DQ at 25 incidents.",137,[[1,91,14,1,23,0],[2,80,28,1,23,0],[3,4,50,1,23,0],[4,84,49,1,23,0],[5,46,14,1,23,0],[6,36,50,1,23,0],[7,112,28,1,23,0],[8,70,26,1,23,0],[9,88,45,1,23,0],[10,44,28,1,23,0],[11,76,32,1,23,0],[12,43,12,1,23,0]]],[100,1,"B","INDYCAR Series","Dallara IR18",4,"Class C (4.0) --> Pro/WC (4.0)","Races every 2 hours on the hour","6|26|4","Penalty every 17 incidents. DQ at 25 incidents.",138,[[1,54,51,0,45,0],[2,143,52,0,46,0],[3,43,28,1,47,0],[4,144,44,0,48,0],[5,70,31,0,49,0],[6,145,42,0,50,0],[7,94,29,0,51,0],[8,132,53,0,48,0],[9,44,27,1,52,0],[10,42,47,0,45,0],[11,146,54,0,53,0],[12,85,55,0,54,0]]],[101,1,"B","INDYCAR Series (Fixed)","Dallara IR18",1,"Class C (4.0) --> Pro/WC (4.0)","Races every 2 hours at :15 past","8|26|4","Penalty every 17 incidents. DQ at 25 incidents.",139,[[1,54,10,0,55,12],[2,143,29,0,56,12],[3,43,37,0,57,12],[4,144,32,0,58,12],[5,70,40,0,59,12],[6,145,14,0,60,12],[7,94,20,0,61,12],[8,132,33,0,62,12],[9,44,39,0,63,12],[10,42,8,0,64,12],[11,146,56,0,58,12],[12,85,20,0,65,12]]],[102,1,"A","Formula A - Cosworth Cup Grand Prix","Mercedes-AMG W13 E Performance",0,"Class B (4.0) --> Pro/WC (4.0)","Races every 2 hours on the hour","6|24|4","Penalty every 17 incidents. DQ at 25 incidents.",140,[[1,70,57,0,66,13],[2,84,32,0,66,13],[3,80,32,0,66,13],[4,91,26,0,66,13],[5,31,32,0,66,13],[6,110,27,0,66,13],[7,40,29,0,66,13],[8,36,33,0,66,13],[9,77,33,0,66,13],[10,76,33,0,66,13],[11,112,50,0,66,13],[12,43,14,0,66,13]]],[103,1,"A","Formula A - Cosworth Cup Grand Prix (Fixed)","Mercedes-AMG W13 E Performance",1,"Class B (4.0) --> Pro/WC (4.0)","Races every 2 hours on the hour","6|24|4","Penalty every 17 incidents. DQ at 25 incidents.",141,[[1,70,21,0,66,0],[2,84,20,0,66,0],[3,80,20,0,66,0],[4,91,8,0,66,0],[5,31,20,0,66,0],[6,110,19,0,66,0],[7,40,24,0,66,0],[8,36,24,0,66,0],[9,77,24,0,66,0],[10,76,24,0,66,0],[11,112,20,0,66,0],[12,43,40,0,66,0]]]]};
+
+    const WEEK_DATES = [
+      { sw: 1, iso: "2026-12-15", short: "Dec 15" },
+      { sw: 2, iso: "2026-12-22", short: "Dec 22" },
+      { sw: 3, iso: "2026-12-29", short: "Dec 29" },
+      { sw: 4, iso: "2027-01-05", short: "Jan 5" },
+      { sw: 5, iso: "2027-01-12", short: "Jan 12" },
+      { sw: 6, iso: "2027-01-19", short: "Jan 19" },
+      { sw: 7, iso: "2027-01-26", short: "Jan 26" },
+      { sw: 8, iso: "2027-02-02", short: "Feb 2" },
+      { sw: 9, iso: "2027-02-09", short: "Feb 9" },
+      { sw: 10, iso: "2027-02-16", short: "Feb 16" },
+      { sw: 11, iso: "2027-02-23", short: "Feb 23" },
+      { sw: 12, iso: "2027-03-02", short: "Mar 2" },
+    ];
+
+    const CLASS_ORDER = { R: 0, D: 1, C: 2, B: 3, A: 4 };
+
+    // Friendly consolidated group names keyed by sorted member series names
+    const GROUP_NAMES = {
+      "BMW M2 Cup by Vero Motion|Global Mazda MX-5 Cup by Fanatec|Rain Master Challenge by Podium 1":
+        "Sports Car Rookies & Rain Master (M2 · MX-5)",
+      "Production Car Challenge by Sim-Lab|Production Endurance Challenge":
+        "Production Car & Endurance Challenge",
+      "TCR Virtual Challenge|TCR Virtual Challenge (Fixed)":
+        "TCR Virtual Challenge (Open & Fixed)",
+      "GT4 Falken Tyre Challenge|LMP3 Trophy|Sports Car Challenge by Falken Tyre":
+        "Falken Tyre GT4 / LMP3 & Sports Car Challenge",
+      "GT Endurance Series by Simucube|GT Sprint Series by Simucube|GT3 Challenge Fixed by Fanatec":
+        "GT3 Sprint, Endurance & Challenge Fixed",
+      "iRacing Porsche Cup - Fixed by CONSPIT|iRacing Porsche Cup by CONSPIT":
+        "iRacing Porsche Cup (Open & Fixed)",
+      "Supercars Series|Supercars Series - Australian Servers":
+        "Supercars Series (Global & Australian Servers)",
+      "IMSA iRacing Series - Fixed by GO Fast|IMSA iRacing Series by GO Fast|LMP2 Challenge (Fixed)|Prototype Challenge (Fixed)":
+        "IMSA & Prototype Challenge (GTP · LMP2 · GT3)",
+      "Formula 1600 Rookie Series by Asetek Racing|Formula Vee Series":
+        "Formula Rookies (FF1600 & Formula Vee)",
+      "Formula C - Dallara F3 Series - by Thrustmaster|Formula C -Dallara F3 Series by Thrustmaster (Fixed)":
+        "Formula C — Dallara F3 (Open & Fixed)",
+      "Formula C - Super Formula Lights|Formula C - Super Formula Lights (Fixed)":
+        "Formula C — Super Formula Lights (Open & Fixed)",
+      "Formula B - Super Formula Series|Formula B - Super Formula Series (Fixed)":
+        "Formula B — Super Formula SF23 (Open & Fixed)",
+      "INDYCAR Series|INDYCAR Series (Fixed)":
+        "INDYCAR Series (Open & Fixed)",
+      "Formula A - Cosworth Cup Grand Prix|Formula A - Cosworth Cup Grand Prix (Fixed)":
+        "Formula A — Cosworth Cup GP (Open & Fixed)",
+    };
+
+    // Hydrate series from compact payload
+    const ALL_SERIES = RAW_DATA.S.map((row) => {
+      const [id, catNum, cls, name, cars, flags, lic, cad, msd, inc, pg, wksRaw] = row;
+      const [minEntries, splitAt, drops] = msd.split("|").map(Number);
+      const weeksBySw = {};
+      const weeks = wksRaw.map((w) => {
+        const sw = w[0];
+        const obj = {
+          sw,
+          track: RAW_DATA.T[w[1]],
+          len: RAW_DATA.E[w[2]],
+          rain: !!w[3],
+          notes: RAW_DATA.N[w[4]],
+          limits: RAW_DATA.L[w[5]],
+          date: (w[6] && w[6].length) ? w[6] : WEEK_DATES[sw - 1].iso,
+          weekCars: w[7] || "",
+        };
+        weeksBySw[sw] = obj;
+        return obj;
+      });
+      return {
+        id,
+        cat: catNum === 0 ? "SC" : "FC",
+        cls,
+        name,
+        cars,
+        fixed: !!(flags & 1),
+        team: !!(flags & 2),
+        rain: !!(flags & 4),
+        rotating: !!(flags & 8),
+        lic,
+        cad,
+        minEntries,
+        splitAt,
+        drops,
+        inc,
+        pg,
+        weeks,
+        weeksBySw,
+      };
+    });
+
+    function buildWeekEntry(sw, presentMembers) {
+      // Group present members by track for this week (1 branch = shared, >1 = split week)
+      const byTrack = new Map();
+      for (const m of presentMembers) {
+        const mw = m.weeksBySw[sw];
+        if (!byTrack.has(mw.track)) byTrack.set(mw.track, []);
+        byTrack.get(mw.track).push(m);
+      }
+      const branches = [];
+      for (const [track, bMembers] of byTrack.entries()) {
+        const base = bMembers[0].weeksBySw[sw];
+        branches.push({
+          track,
+          members: bMembers,
+          date: base.date,
+          rain: bMembers.some((m) => m.weeksBySw[sw].rain),
+          lens: [...new Set(bMembers.map((m) => m.weeksBySw[sw].len))],
+          weekCars: base.weekCars,
+          notes: base.notes,
+          limits: base.limits,
+        });
+      }
+      // Put largest branch first so shared majority comes first on split weeks
+      branches.sort((a, b) => b.members.length - a.members.length);
+      return {
+        sw,
+        isSplit: branches.length > 1,
+        branches,
+        track: branches[0].track,
+        date: branches[0].date,
+        rain: branches.some((b) => b.rain),
+        lens: [...new Set(presentMembers.map((m) => m.weeksBySw[sw].len))],
+        weekCars: branches[0].weekCars,
+      };
+    }
+
+    function countMatchingWeeks(a, b) {
+      let matches = 0;
+      for (let sw = 1; sw <= 12; sw++) {
+        if (a.weeksBySw[sw] && b.weeksBySw[sw] && a.weeksBySw[sw].track === b.weeksBySw[sw].track) {
+          matches++;
+        }
+      }
+      return matches;
+    }
+
+    // Build consolidated schedule items (exact + majority-shared >=8 matching weeks)
+    function buildScheduleItems(consolidate) {
+      if (!consolidate) {
+        return ALL_SERIES.map((s) => {
+          const weeksBySw = {};
+          for (const w of s.weeks) {
+            weeksBySw[w.sw] = buildWeekEntry(w.sw, [s]);
+          }
+          return {
+            key: "S-" + s.id,
+            title: s.name,
+            cat: s.cat,
+            classes: [s.cls],
+            minClassOrder: CLASS_ORDER[s.cls],
+            members: [s],
+            weeksBySw,
+            splitWeeks: [],
+            anyRain: s.rain,
+            anyFixed: s.fixed,
+            allFixed: s.fixed,
+            anyTeam: s.team,
+            numWeeks: s.weeks.length,
+          };
+        }).sort(sortItems);
+      }
+
+      // Union-Find to merge series in the same discipline sharing >= 8 identical (week, track) entries
+      const n = ALL_SERIES.length;
+      const parent = Array.from({ length: n }, (_, i) => i);
+      const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+      const union = (i, j) => {
+        const ri = find(i), rj = find(j);
+        if (ri !== rj) parent[rj] = ri;
+      };
+
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          const a = ALL_SERIES[i], b = ALL_SERIES[j];
+          if (a.cat !== b.cat) continue;
+          const m = countMatchingWeeks(a, b);
+          if (m >= 8 || (a.weeks.length === b.weeks.length && m === a.weeks.length)) {
+            union(i, j);
+          }
+        }
+      }
+
+      const groups = new Map();
+      for (let i = 0; i < n; i++) {
+        const root = find(i);
+        if (!groups.has(root)) groups.set(root, []);
+        groups.get(root).push(ALL_SERIES[i]);
+      }
+
+      const items = [];
+      for (const members of groups.values()) {
+        members.sort((a, b) => (CLASS_ORDER[a.cls] - CLASS_ORDER[b.cls]) || a.name.localeCompare(b.name));
+        const namesKey = [...members].map((m) => m.name).sort().join("|");
+        const title = members.length === 1
+          ? members[0].name
+          : (GROUP_NAMES[namesKey] || members.map((m) => shortSeriesLabel(m.name)).join(" / "));
+        const classes = [...new Set(members.map((m) => m.cls))].sort((a, b) => CLASS_ORDER[a] - CLASS_ORDER[b]);
+        const weeksBySw = {};
+        const splitWeeks = [];
+        for (let sw = 1; sw <= 12; sw++) {
+          const present = members.filter((m) => m.weeksBySw[sw]);
+          if (present.length) {
+            const entry = buildWeekEntry(sw, present);
+            weeksBySw[sw] = entry;
+            if (entry.isSplit) splitWeeks.push(sw);
+          }
+        }
+        items.push({
+          key: "G-" + members.map((m) => m.id).join("-"),
+          title,
+          cat: members[0].cat,
+          classes,
+          minClassOrder: CLASS_ORDER[classes[0]],
+          members,
+          weeksBySw,
+          splitWeeks,
+          anyRain: members.some((m) => m.rain),
+          anyFixed: members.some((m) => m.fixed),
+          allFixed: members.every((m) => m.fixed),
+          anyTeam: members.some((m) => m.team),
+          numWeeks: Object.keys(weeksBySw).length,
+        });
+      }
+      return items.sort(sortItems);
+    }
+
+    function sortItems(a, b) {
+      if (a.cat !== b.cat) return a.cat === "SC" ? -1 : 1;
+      if (a.minClassOrder !== b.minClassOrder) return a.minClassOrder - b.minClassOrder;
+      return a.title.localeCompare(b.title);
+    }
+
+    function shortSeriesLabel(name) {
+      return name
+        .replace(/ by [A-Za-z0-9 \-]+$/i, "")
+        .replace(/ - Fixed$/i, " (Fixed)")
+        .replace(/^Formula [A-C] - ?/, "")
+        .trim();
+    }
+
+    function splitTrack(track) {
+      const idx = track.indexOf(" - ");
+      if (idx === -1) return { main: track, cfg: "" };
+      return { main: track.slice(0, idx), cfg: track.slice(idx + 3) };
+    }
+
+    function detectCurrentWeek() {
+      const now = new Date();
+      const w1 = new Date("2026-12-15T00:00:00Z");
+      const diffDays = Math.floor((now - w1) / 86400000);
+      if (diffDays < 0) return 1;
+      const w = Math.floor(diffDays / 7) + 1;
+      return Math.min(12, Math.max(1, w));
+    }
+
+    // Persistent favorites
+    function loadStarred() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem("iracing_2027s1_road_stars") || "[]"));
+      } catch {
+        return new Set();
+      }
+    }
+    function saveStarred(set) {
+      try {
+        localStorage.setItem("iracing_2027s1_road_stars", JSON.stringify([...set]));
+      } catch {}
+    }
+
+    const CURRENT_WEEK = detectCurrentWeek();
+    const state = {
+      view: window.innerWidth < 768 ? "week" : "grid",
+      cat: "ALL",
+      cls: "ALL",
+      search: "",
+      rainOnly: false,
+      fixedOnly: false,
+      starredOnly: false,
+      consolidate: true,
+      selectedWeek: CURRENT_WEEK,
+      starred: loadStarred(),
+      mobileFiltersOpen: false,
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function isStarred(item) {
+      return item.members.some((m) => state.starred.has(m.id));
+    }
+
+    function toggleStar(item) {
+      const currently = isStarred(item);
+      for (const m of item.members) {
+        if (currently) state.starred.delete(m.id);
+        else state.starred.add(m.id);
+      }
+      saveStarred(state.starred);
+      render();
+    }
+
+    function getFilteredItems() {
+      const items = buildScheduleItems(state.consolidate);
+      const q = state.search.trim().toLowerCase();
+      return items.filter((item) => {
+        if (state.cat !== "ALL" && item.cat !== state.cat) return false;
+        if (state.cls !== "ALL" && !item.classes.includes(state.cls)) return false;
+        if (state.rainOnly && !item.anyRain) return false;
+        if (state.fixedOnly && !item.anyFixed) return false;
+        if (state.starredOnly && !isStarred(item)) return false;
+        if (q) {
+          const hay = [
+            item.title,
+            ...item.members.map((m) => m.name + " " + m.cars),
+            ...Object.values(item.weeksBySw).flatMap((w) => w.branches.map((b) => b.track + " " + (b.weekCars || ""))),
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderControls(filtered, totalUnfiltered) {
+      // View toggle styles
+      const btnGrid = document.getElementById("btn-view-grid");
+      const btnWeek = document.getElementById("btn-view-week");
+      const activeTab = "bg-[var(--primary)] text-[var(--primary-foreground)]";
+      const idleTab = "text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+
+      btnGrid.className = `px-2.5 py-1.5 rounded-md font-medium transition-colors ${state.view === "grid" ? activeTab : idleTab}`;
+      btnWeek.className = `px-2.5 py-1.5 rounded-md font-medium transition-colors ${state.view === "week" ? activeTab : idleTab}`;
+
+      // Category tabs
+      document.querySelectorAll(".cat-tab").forEach((el) => {
+        const isActive = el.dataset.cat === state.cat;
+        el.className = `cat-tab px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors ${isActive ? activeTab : idleTab}`;
+      });
+
+      // Class pills
+      document.querySelectorAll(".cls-btn").forEach((el) => {
+        const c = el.dataset.cls;
+        const isActive = c === state.cls;
+        if (isActive) {
+          el.className = "cls-btn text-xs px-2 py-1 rounded-md border font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]";
+        } else if (c === "ALL") {
+          el.className = "cls-btn text-xs px-2 py-1 rounded-md border font-medium bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]";
+        } else {
+          el.className = `cls-btn text-xs px-2 py-1 rounded-md border font-semibold lic-${c} opacity-80 hover:opacity-100`;
+        }
+      });
+
+      // Chips
+      const chipStyle = (on) => on
+        ? "filter-chip text-xs px-2.5 py-1 rounded-md border font-medium bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+        : "filter-chip text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium";
+
+      document.getElementById("toggle-rain").className = chipStyle(state.rainOnly);
+      document.getElementById("toggle-fixed").className = chipStyle(state.fixedOnly);
+      document.getElementById("toggle-starred").className = chipStyle(state.starredOnly);
+
+      // Count starred items in current mode
+      const allItems = buildScheduleItems(state.consolidate);
+      const starredItemsCount = allItems.filter(isStarred).length;
+      document.getElementById("starred-count").textContent = starredItemsCount ? `(${starredItemsCount})` : "";
+
+      // Summary badge
+      const memberCount = filtered.reduce((acc, it) => acc + it.members.length, 0);
+      const badge = state.consolidate
+        ? `${filtered.length} schedules · ${memberCount} series`
+        : `${filtered.length} series`;
+      document.getElementById("summary-badge").textContent = badge;
+
+      // Clear search button
+      document.getElementById("clear-search").classList.toggle("hidden", !state.search);
+
+      // Mobile filter badge & reset button
+      const activeExtraCount = (state.cls !== "ALL" ? 1 : 0)
+        + (state.rainOnly ? 1 : 0)
+        + (state.fixedOnly ? 1 : 0)
+        + (state.starredOnly ? 1 : 0)
+        + (!state.consolidate ? 1 : 0);
+
+      const mfCount = document.getElementById("mobile-filter-count");
+      mfCount.textContent = activeExtraCount;
+      mfCount.classList.toggle("hidden", activeExtraCount === 0);
+
+      const hasAnyFilter = state.cat !== "ALL" || state.search.trim() !== "" || activeExtraCount > 0;
+      document.getElementById("reset-filters").classList.toggle("hidden", !hasAnyFilter);
+
+      // Mobile filters panel visibility
+      const secFilters = document.getElementById("secondary-filters");
+      if (state.mobileFiltersOpen) {
+        secFilters.classList.remove("hidden");
+        secFilters.classList.add("flex");
+      } else {
+        secFilters.classList.add("hidden");
+        secFilters.classList.remove("flex");
+      }
+
+      // Week strip visibility
+      document.getElementById("week-strip-wrap").classList.toggle("hidden", state.view !== "week");
+    }
+
+    function renderWeekStrip() {
+      const strip = document.getElementById("week-strip");
+      strip.innerHTML = WEEK_DATES.map((wd) => {
+        const active = wd.sw === state.selectedWeek;
+        const isCurrent = wd.sw === CURRENT_WEEK;
+        const cls = active
+          ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+          : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--accent)]";
+        return `
+          <button
+            type="button"
+            data-sw="${wd.sw}"
+            class="week-pill shrink-0 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors flex flex-col items-center leading-tight ${cls}"
+          >
+            <span class="font-semibold">W${wd.sw}${isCurrent ? " •" : ""}</span>
+            <span class="text-[11px] ${active ? "opacity-90" : "text-[var(--muted-foreground)]"}">${wd.short}</span>
+          </button>
+        `;
+      }).join("");
+
+      strip.querySelectorAll(".week-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedWeek = Number(btn.dataset.sw);
+          render();
+        });
+      });
+
+      const activeBtn = strip.querySelector(`[data-sw="${state.selectedWeek}"]`);
+      if (activeBtn) {
+        activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function renderClassBadges(classes) {
+      return classes.map((c) =>
+        `<span class="inline-flex items-center justify-center w-5 h-5 rounded text-[11px] font-bold border lic-${c}">${c}</span>`
+      ).join("");
+    }
+
+    function formatSplitWeeksBadge(splitWeeks) {
+      if (!splitWeeks || !splitWeeks.length) return "";
+      const label = splitWeeks.length === 1
+        ? `Split W${splitWeeks[0]}`
+        : `Split W${splitWeeks.join(",")}`;
+      return `<span class="text-[10px] px-1.5 py-0.5 rounded border fixed-pill font-medium" title="Series run different tracks on these weeks">${label}</span>`;
+    }
+
+    function renderGridView(items) {
+      const container = document.getElementById("schedule-container");
+
+      // Series are the sticky top column headers; Weeks 1-12 are the rows underneath
+      const seriesHeaderCols = items.map((item) => {
+        const starred = isStarred(item);
+        const catBadge = item.cat === "SC"
+          ? `<span class="text-[10px] px-1.5 py-0.5 rounded border font-medium cat-SC">Sports</span>`
+          : `<span class="text-[10px] px-1.5 py-0.5 rounded border font-medium cat-FC">Formula</span>`;
+
+        const memberPills = item.members.length > 1
+          ? `<div class="flex flex-wrap gap-1 mt-1.5">
+              ${item.members.map((m) => `
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] font-normal leading-tight" title="${escapeHtml(m.name)}">
+                  ${escapeHtml(shortSeriesLabel(m.name))}${m.fixed && !shortSeriesLabel(m.name).includes("Fixed") ? " · Fix" : ""}${m.team ? " · Team" : ""}
+                </span>
+              `).join("")}
+            </div>`
+          : `<div class="text-[11px] text-[var(--muted-foreground)] font-normal mt-1 truncate" title="${escapeHtml(item.members[0].cars)}">${escapeHtml(item.members[0].cars)}</div>`;
+
+        return `
+          <th class="px-3 py-2.5 text-left align-top border-b border-r border-[var(--border)] bg-[var(--card)] min-w-[220px] max-w-[260px]">
+            <div class="flex items-start justify-between gap-1.5">
+              <div class="flex items-center gap-1 flex-wrap">
+                ${renderClassBadges(item.classes)}
+                ${catBadge}
+                ${item.members.length > 1 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--accent)] text-[var(--foreground)] font-medium">${item.members.length} series</span>` : ""}
+                ${formatSplitWeeksBadge(item.splitWeeks)}
+                ${item.numWeeks < 12 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--accent)] text-[var(--muted-foreground)] font-normal">${item.numWeeks}w</span>` : ""}
+              </div>
+              <button
+                type="button"
+                data-star-key="${escapeHtml(item.key)}"
+                class="star-btn text-sm leading-none p-0.5 rounded hover:scale-110 transition-transform shrink-0 ${starred ? "text-amber-400" : "text-[var(--muted-foreground)]/50 hover:text-amber-400"}"
+                title="${starred ? "Remove from Starred" : "Star this schedule"}"
+                aria-label="Toggle star"
+              >${starred ? "★" : "☆"}</button>
+            </div>
+            <button
+              type="button"
+              data-item-key="${escapeHtml(item.key)}"
+              class="cell-trigger text-left mt-1.5 block w-full text-xs font-semibold text-[var(--foreground)] hover:text-[var(--link)] leading-snug"
+            >
+              ${escapeHtml(item.title)}
+            </button>
+            ${memberPills}
+          </th>
+        `;
+      }).join("");
+
+      const weekRows = WEEK_DATES.map((wd) => {
+        const isCurrent = wd.sw === CURRENT_WEEK;
+        const cells = items.map((item) => {
+          const w = item.weeksBySw[wd.sw];
+          if (!w) {
+            return `<td class="px-3 py-2.5 border-b border-r border-[var(--border)] text-center text-xs text-[var(--muted-foreground)]/40 align-middle ${isCurrent ? "bg-[var(--primary)]/5" : ""}">—</td>`;
+          }
+
+          if (w.isSplit) {
+            const subBlocks = w.branches.map((br) => {
+              const { main, cfg } = splitTrack(br.track);
+              const who = br.members.map((m) => shortSeriesLabel(m.name)).join(" · ");
+              return `
+                <div class="rounded-md bg-[var(--background)]/80 border border-[var(--border)] px-2 py-1.5">
+                  <div class="text-[10px] font-semibold text-[var(--primary)] leading-tight">${escapeHtml(who)}</div>
+                  <div class="text-xs font-medium text-[var(--foreground)] leading-snug mt-0.5">${escapeHtml(main)}</div>
+                  ${cfg ? `<div class="text-[11px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(cfg)}</div>` : ""}
+                  <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                    <span class="text-[10px] text-[var(--muted-foreground)] tabular-nums">${escapeHtml(br.lens.join(" / "))}</span>
+                    ${br.rain ? `<span class="text-[10px] px-1 rounded border rain-pill font-medium">Rain</span>` : ""}
+                  </div>
+                </div>
+              `;
+            }).join("");
+
+            return `
+              <td
+                data-item-key="${escapeHtml(item.key)}"
+                data-sw="${wd.sw}"
+                class="cell-trigger px-2.5 py-2 border-b border-r border-[var(--border)] align-top cursor-pointer hover:bg-[var(--accent)]/60 transition-colors ${isCurrent ? "bg-[var(--primary)]/5" : ""}"
+              >
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] px-1.5 py-0.2 rounded border fixed-pill font-semibold">Split week</span>
+                </div>
+                <div class="space-y-1.5">${subBlocks}</div>
+              </td>
+            `;
+          }
+
+          const { main, cfg } = splitTrack(w.track);
+          const lenStr = w.lens.join(" / ");
+          return `
+            <td
+              data-item-key="${escapeHtml(item.key)}"
+              data-sw="${wd.sw}"
+              class="cell-trigger px-3 py-2.5 border-b border-r border-[var(--border)] align-top cursor-pointer hover:bg-[var(--accent)]/60 transition-colors ${isCurrent ? "bg-[var(--primary)]/5" : ""}"
+            >
+              <div class="text-xs font-medium text-[var(--foreground)] leading-snug">${escapeHtml(main)}</div>
+              ${cfg ? `<div class="text-[11px] text-[var(--muted-foreground)] leading-snug mt-0.5">${escapeHtml(cfg)}</div>` : ""}
+              ${w.weekCars ? `<div class="text-[11px] text-[var(--link)] leading-snug mt-1 line-clamp-2">${escapeHtml(w.weekCars)}</div>` : ""}
+              <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                <span class="text-[11px] text-[var(--muted-foreground)] tabular-nums">${escapeHtml(lenStr)}</span>
+                ${w.rain ? `<span class="text-[10px] px-1 py-0.2 rounded border rain-pill font-medium" title="Rain possible">Rain</span>` : ""}
+              </div>
+            </td>
+          `;
+        }).join("");
+
+        return `
+          <tr>
+            <td class="sticky-col px-3 py-2.5 border-b border-r border-[var(--border)] bg-[var(--card)] align-top min-w-[92px] w-[96px] ${isCurrent ? "ring-1 ring-inset ring-[var(--primary)]/60" : ""}">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-semibold text-[var(--foreground)]">W${wd.sw}</span>
+                ${isCurrent ? `<span class="text-[10px] px-1 py-0.2 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">NEXT</span>` : ""}
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${wd.short}</div>
+            </td>
+            ${cells}
+          </tr>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+          <div class="overflow-x-auto max-h-[78vh] overflow-y-auto">
+            <table class="grid-table w-full border-collapse text-left">
+              <thead>
+                <tr>
+                  <th class="sticky-col px-3 py-2.5 border-b border-r border-[var(--border)] bg-[var(--card)] text-xs font-semibold text-[var(--foreground)] min-w-[92px] w-[96px] align-bottom">
+                    Week
+                  </th>
+                  ${seriesHeaderCols}
+                </tr>
+              </thead>
+              <tbody>${weekRows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      bindItemInteractions(container, items);
+    }
+
+    function renderWeekView(items) {
+      const container = document.getElementById("schedule-container");
+      const sw = state.selectedWeek;
+      const wd = WEEK_DATES[sw - 1];
+
+      const racingThisWeek = items.filter((it) => it.weeksBySw[sw]);
+      const offThisWeek = items.length - racingThisWeek.length;
+
+      if (!racingThisWeek.length) {
+        container.innerHTML = `
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 text-center">
+            <p class="text-sm font-medium">No matching series racing in Week ${sw} (${wd.short})</p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">Some bi-weekly endurance series run on alternating weeks.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Expand split-week groups into separate cards on the week they diverge,
+      // while keeping them grouped on all shared weeks!
+      const displayCards = [];
+      for (const item of racingThisWeek) {
+        const w = item.weeksBySw[sw];
+        if (!w.isSplit) {
+          displayCards.push({
+            parentItem: item,
+            title: item.title,
+            cat: item.cat,
+            classes: item.classes,
+            members: item.members,
+            track: w.track,
+            rain: w.rain,
+            weekCars: w.weekCars,
+            isSplitBranch: false,
+            starKey: item.key,
+            starred: isStarred(item),
+          });
+        } else {
+          for (const br of w.branches) {
+            const brClasses = [...new Set(br.members.map((m) => m.cls))].sort((a, b) => CLASS_ORDER[a] - CLASS_ORDER[b]);
+            const brTitle = br.members.length === 1
+              ? br.members[0].name
+              : br.members.map((m) => shortSeriesLabel(m.name)).join(" & ");
+            displayCards.push({
+              parentItem: item,
+              title: brTitle,
+              cat: item.cat,
+              classes: brClasses,
+              members: br.members,
+              track: br.track,
+              rain: br.rain,
+              weekCars: br.weekCars,
+              isSplitBranch: true,
+              starKey: item.key,
+              starred: br.members.some((m) => state.starred.has(m.id)),
+            });
+          }
+        }
+      }
+
+      const cardsHtml = displayCards.map((card) => {
+        const { main, cfg } = splitTrack(card.track);
+        const catBadge = card.cat === "SC"
+          ? `<span class="text-[10px] px-1.5 py-0.5 rounded border font-medium cat-SC">Sports Car</span>`
+          : `<span class="text-[10px] px-1.5 py-0.5 rounded border font-medium cat-FC">Formula</span>`;
+
+        const membersHtml = card.members.map((m) => {
+          const mw = m.weeksBySw[sw];
+          return `
+            <div class="flex items-center justify-between gap-2 py-1 border-t border-[var(--border)]/60 first:border-t-0">
+              <div class="min-w-0 flex items-center gap-1.5 flex-wrap">
+                <span class="inline-flex items-center justify-center w-4 h-4 rounded text-[10px] font-bold border lic-${m.cls}">${m.cls}</span>
+                <span class="text-xs text-[var(--foreground)] font-medium truncate">${escapeHtml(shortSeriesLabel(m.name))}</span>
+                ${m.fixed ? `<span class="text-[10px] px-1 rounded border fixed-pill font-medium">Fixed</span>` : ""}
+                ${m.team ? `<span class="text-[10px] px-1 rounded bg-[var(--accent)] text-[var(--muted-foreground)] font-medium">Team</span>` : ""}
+                ${mw.rain ? `<span class="text-[10px] px-1 rounded border rain-pill font-medium">Rain</span>` : ""}
+              </div>
+              <span class="text-xs text-[var(--muted-foreground)] tabular-nums shrink-0">${escapeHtml(mw.len)}</span>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <article class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 flex flex-col justify-between gap-2.5 hover:border-[var(--primary)]/50 transition-colors">
+            <!-- Series Header (Primary) -->
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-1 flex-wrap">
+                  ${renderClassBadges(card.classes)}
+                  ${catBadge}
+                  ${card.members.length > 1 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--accent)] text-[var(--foreground)] font-medium">${card.members.length} consolidated</span>` : ""}
+                  ${card.isSplitBranch ? `<span class="text-[10px] px-1.5 py-0.5 rounded border fixed-pill font-medium" title="Separated from ${escapeHtml(card.parentItem.title)} for Week ${sw}">Split W${sw}</span>` : ""}
+                </div>
+                <button
+                  type="button"
+                  data-star-key="${escapeHtml(card.starKey)}"
+                  class="star-btn text-base leading-none p-1 -mr-1 -mt-0.5 rounded shrink-0 ${card.starred ? "text-amber-400" : "text-[var(--muted-foreground)]/50 hover:text-amber-400"}"
+                  aria-label="Toggle star"
+                >${card.starred ? "★" : "☆"}</button>
+              </div>
+
+              <button
+                type="button"
+                data-item-key="${escapeHtml(card.parentItem.key)}"
+                data-sw="${sw}"
+                class="cell-trigger text-left mt-1.5 block w-full text-sm font-semibold text-[var(--foreground)] hover:text-[var(--link)] leading-snug"
+              >
+                ${escapeHtml(card.title)}
+              </button>
+
+              <!-- Track Underneath -->
+              <div
+                data-item-key="${escapeHtml(card.parentItem.key)}"
+                data-sw="${sw}"
+                class="cell-trigger cursor-pointer mt-2 rounded-lg bg-[var(--background)]/75 border border-[var(--border)]/80 px-2.5 py-2"
+              >
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(main)}</div>
+                    ${cfg ? `<div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${escapeHtml(cfg)}</div>` : ""}
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    ${card.members.length === 1 && card.members[0].fixed ? `<span class="text-[10px] px-1.5 py-0.5 rounded border fixed-pill font-medium">Fixed</span>` : ""}
+                    ${card.rain ? `<span class="text-[10px] px-1.5 py-0.5 rounded border rain-pill font-medium">Rain</span>` : ""}
+                    ${card.members.length === 1 ? `<span class="text-xs font-medium text-[var(--foreground)] tabular-nums">${escapeHtml(card.members[0].weeksBySw[sw].len)}</span>` : ""}
+                  </div>
+                </div>
+                ${card.weekCars ? `<div class="text-[11px] text-[var(--link)] mt-1">Cars: ${escapeHtml(card.weekCars)}</div>` : ""}
+              </div>
+            </div>
+
+            <!-- Member Series Breakdown & Link -->
+            <div>
+              ${card.members.length > 1
+                ? `<div class="rounded-lg bg-[var(--background)]/40 border border-[var(--border)]/60 px-2.5 py-1 mb-1.5">${membersHtml}</div>`
+                : `<div class="text-[11px] text-[var(--muted-foreground)] truncate mb-1" title="${escapeHtml(card.members[0].cad)}">${escapeHtml(card.members[0].cad)}</div>`
+              }
+              <button
+                type="button"
+                data-item-key="${escapeHtml(card.parentItem.key)}"
+                data-sw="${sw}"
+                class="cell-trigger w-full text-center text-xs text-[var(--link)] hover:underline py-0.5"
+              >
+                View full 12-week schedule &amp; rules →
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      const splitNoteCount = racingThisWeek.filter((it) => it.weeksBySw[sw].isSplit).length;
+      container.innerHTML = `
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] px-0.5">
+            <span>
+              <strong class="text-[var(--foreground)]">Week ${sw}</strong> · Starts ${wd.short}, ${wd.iso.slice(0, 4)} · ${displayCards.length} card${displayCards.length === 1 ? "" : "s"} racing
+              ${splitNoteCount > 0 ? ` · <span class="text-[var(--foreground)]">${splitNoteCount} split this week</span>` : ""}
+            </span>
+            ${offThisWeek > 0 ? `<span>${offThisWeek} bi-weekly off</span>` : ""}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+
+      bindItemInteractions(container, items);
+    }
+
+    function bindItemInteractions(container, items) {
+      const byKey = new Map(items.map((it) => [it.key, it]));
+      container.querySelectorAll(".star-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const item = byKey.get(btn.dataset.starKey);
+          if (item) toggleStar(item);
+        });
+      });
+      container.querySelectorAll(".cell-trigger").forEach((el) => {
+        el.addEventListener("click", () => {
+          const item = byKey.get(el.dataset.itemKey);
+          const sw = el.dataset.sw ? Number(el.dataset.sw) : null;
+          if (item) openModal(item, sw);
+        });
+      });
+    }
+
+    function openModal(item, highlightSw) {
+      const modal = document.getElementById("detail-modal");
+      const header = document.getElementById("modal-header");
+      const body = document.getElementById("modal-body");
+
+      header.innerHTML = `
+        <div class="flex items-center gap-1.5 flex-wrap mb-1">
+          ${renderClassBadges(item.classes)}
+          <span class="text-[11px] px-1.5 py-0.5 rounded border font-medium cat-${item.cat}">
+            ${item.cat === "SC" ? "Sports Car" : "Formula Car"}
+          </span>
+          ${item.members.length > 1 ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-[var(--accent)] text-[var(--foreground)] font-medium">${item.members.length} series consolidated</span>` : ""}
+          ${formatSplitWeeksBadge(item.splitWeeks)}
+        </div>
+        <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(item.title)}</h2>
+      `;
+
+      const membersSection = `
+        <section class="space-y-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
+            ${item.members.length > 1 ? "Consolidated Series Details" : "Series Details"}
+          </h3>
+          <div class="grid grid-cols-1 ${item.members.length > 1 ? "sm:grid-cols-2" : ""} gap-2">
+            ${item.members.map((m) => `
+              <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded text-[11px] font-bold border lic-${m.cls} shrink-0">${m.cls}</span>
+                    <span class="font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(m.name)}</span>
+                  </div>
+                  <span class="text-[11px] text-[var(--muted-foreground)] shrink-0">p.${m.pg}</span>
+                </div>
+                <div class="flex flex-wrap gap-1">
+                  ${m.fixed ? `<span class="text-[11px] px-1.5 py-0.5 rounded border fixed-pill font-medium">Fixed Setup</span>` : `<span class="text-[11px] px-1.5 py-0.5 rounded bg-[var(--accent)] text-[var(--muted-foreground)]">Open Setup</span>`}
+                  ${m.rain ? `<span class="text-[11px] px-1.5 py-0.5 rounded border rain-pill font-medium">Rain Possible</span>` : `<span class="text-[11px] px-1.5 py-0.5 rounded bg-[var(--accent)] text-[var(--muted-foreground)]">All Dry</span>`}
+                  ${m.team ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-[var(--accent)] text-[var(--foreground)] font-medium">Team Racing</span>` : ""}
+                </div>
+                <div class="text-[var(--muted-foreground)] space-y-0.5 pt-1 border-t border-[var(--border)]/60">
+                  <div><strong class="text-[var(--foreground)]">Cars:</strong> ${escapeHtml(m.cars)}</div>
+                  <div><strong class="text-[var(--foreground)]">Cadence:</strong> ${escapeHtml(m.cad)}</div>
+                  <div><strong class="text-[var(--foreground)]">License:</strong> ${escapeHtml(m.lic)}</div>
+                  <div><strong class="text-[var(--foreground)]">Grid:</strong> Min ${m.minEntries} · Split ${m.splitAt} · ${m.drops} drops</div>
+                  <div><strong class="text-[var(--foreground)]">Incidents:</strong> ${escapeHtml(m.inc)}</div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      `;
+
+      const weeksRows = WEEK_DATES.map((wd) => {
+        const w = item.weeksBySw[wd.sw];
+        if (!w) return "";
+        const isHl = highlightSw === wd.sw;
+
+        if (w.isSplit) {
+          const branchRows = w.branches.map((br) => {
+            const { main, cfg } = splitTrack(br.track);
+            const who = br.members.map((m) => shortSeriesLabel(m.name)).join(" & ");
+            return `
+              <div class="rounded-md border border-[var(--border)] bg-[var(--background)]/80 p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                <div class="min-w-0">
+                  <div class="text-[11px] font-semibold text-[var(--primary)]">${escapeHtml(who)}</div>
+                  <div class="font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(main)}${cfg ? ` <span class="font-normal text-[var(--muted-foreground)]">— ${escapeHtml(cfg)}</span>` : ""}</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${escapeHtml(br.notes)}</div>
+                </div>
+                <div class="flex sm:flex-col items-center sm:items-end gap-1 shrink-0">
+                  <span class="font-medium text-[var(--foreground)]">${escapeHtml(br.lens.join(" / "))}</span>
+                  ${br.rain ? `<span class="text-[10px] px-1.5 py-0.5 rounded border rain-pill font-medium">Rain Possible</span>` : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">Dry</span>`}
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <div class="rounded-lg border p-2.5 space-y-2 ${isHl ? "border-[var(--primary)] bg-[var(--primary)]/10" : "border-[var(--border)] bg-[var(--card)]"}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-[var(--foreground)]">Week ${wd.sw}</span>
+                  <span class="text-[11px] text-[var(--muted-foreground)]">${wd.short}</span>
+                </div>
+                <span class="text-[10px] px-1.5 py-0.5 rounded border fixed-pill font-semibold">Split Week — Different Tracks</span>
+              </div>
+              <div class="space-y-1.5">${branchRows}</div>
+            </div>
+          `;
+        }
+
+        const br = w.branches[0];
+        const { main, cfg } = splitTrack(br.track);
+        const lengths = br.members.map((m) =>
+          item.members.length > 1
+            ? `${shortSeriesLabel(m.name)}: ${m.weeksBySw[wd.sw].len}`
+            : m.weeksBySw[wd.sw].len
+        );
+        const uniqueLengths = [...new Set(br.members.map((m) => m.weeksBySw[wd.sw].len))];
+        const lenDisplay = uniqueLengths.length === 1 ? uniqueLengths[0] : lengths.join(" · ");
+
+        return `
+          <div class="rounded-lg border p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isHl ? "border-[var(--primary)] bg-[var(--primary)]/10" : "border-[var(--border)] bg-[var(--card)]"}">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="shrink-0 w-14 text-center rounded-md bg-[var(--background)] border border-[var(--border)] py-1">
+                <div class="font-semibold text-[var(--foreground)]">W${wd.sw}</div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">${wd.short}</div>
+              </div>
+              <div class="min-w-0">
+                <div class="font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(main)}${cfg ? ` <span class="font-normal text-[var(--muted-foreground)]">— ${escapeHtml(cfg)}</span>` : ""}</div>
+                ${br.weekCars ? `<div class="text-[var(--link)] mt-0.5">${escapeHtml(br.weekCars)}</div>` : ""}
+                <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${escapeHtml(br.notes)}</div>
+                ${br.limits ? `<div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">Limits: ${escapeHtml(br.limits)}</div>` : ""}
+              </div>
+            </div>
+            <div class="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0 pl-16 sm:pl-0">
+              <span class="font-medium text-[var(--foreground)] text-right">${escapeHtml(lenDisplay)}</span>
+              ${br.rain ? `<span class="text-[10px] px-1.5 py-0.5 rounded border rain-pill font-medium">Rain Possible</span>` : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Dry</span>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      body.innerHTML = `
+        ${membersSection}
+        <section class="space-y-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
+            Full Schedule (${item.numWeeks} ${item.numWeeks === 1 ? "week" : "weeks"})
+          </h3>
+          <div class="space-y-1.5">${weeksRows}</div>
+        </section>
+      `;
+
+      modal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      document.getElementById("detail-modal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function resetAllFilters() {
+      state.cat = "ALL";
+      state.cls = "ALL";
+      state.search = "";
+      state.rainOnly = false;
+      state.fixedOnly = false;
+      state.starredOnly = false;
+      state.consolidate = true;
+      document.getElementById("search-input").value = "";
+      document.getElementById("toggle-consolidate").checked = true;
+      render();
+    }
+
+    function render() {
+      const filtered = getFilteredItems();
+      renderControls(filtered);
+
+      const empty = document.getElementById("empty-state");
+      const container = document.getElementById("schedule-container");
+
+      if (state.view === "week") {
+        renderWeekStrip();
+      }
+
+      if (!filtered.length) {
+        container.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      if (state.view === "grid") {
+        renderGridView(filtered);
+      } else {
+        renderWeekView(filtered);
+      }
+    }
+
+    // Event bindings
+    document.getElementById("btn-view-grid").addEventListener("click", () => { state.view = "grid"; render(); });
+    document.getElementById("btn-view-week").addEventListener("click", () => { state.view = "week"; render(); });
+
+    document.querySelectorAll(".cat-tab").forEach((el) => {
+      el.addEventListener("click", () => { state.cat = el.dataset.cat; render(); });
+    });
+
+    document.querySelectorAll(".cls-btn").forEach((el) => {
+      el.addEventListener("click", () => { state.cls = el.dataset.cls; render(); });
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      render();
+    });
+    document.getElementById("clear-search").addEventListener("click", () => {
+      state.search = "";
+      document.getElementById("search-input").value = "";
+      render();
+    });
+
+    document.getElementById("toggle-rain").addEventListener("click", () => { state.rainOnly = !state.rainOnly; render(); });
+    document.getElementById("toggle-fixed").addEventListener("click", () => { state.fixedOnly = !state.fixedOnly; render(); });
+    document.getElementById("toggle-starred").addEventListener("click", () => { state.starredOnly = !state.starredOnly; render(); });
+    document.getElementById("toggle-consolidate").addEventListener("change", (e) => {
+      state.consolidate = e.target.checked;
+      render();
+    });
+
+    document.getElementById("mobile-filter-toggle").addEventListener("click", () => {
+      state.mobileFiltersOpen = !state.mobileFiltersOpen;
+      render();
+    });
+
+    document.getElementById("reset-filters").addEventListener("click", resetAllFilters);
+    document.getElementById("empty-reset").addEventListener("click", resetAllFilters);
+
+    document.getElementById("week-prev").addEventListener("click", () => {
+      state.selectedWeek = state.selectedWeek > 1 ? state.selectedWeek - 1 : 12;
+      render();
+    });
+    document.getElementById("week-next").addEventListener("click", () => {
+      state.selectedWeek = state.selectedWeek < 12 ? state.selectedWeek + 1 : 1;
+      render();
+    });
+
+    document.getElementById("modal-close").addEventListener("click", closeModal);
+    document.getElementById("detail-modal").addEventListener("click", (e) => {
+      if (e.target.id === "detail-modal") closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    function updateThemeBtn() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const btn = document.getElementById('btn-theme');
+      if (btn) btn.textContent = isDark ? '☀' : '☾';
+    }
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const nextDark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', nextDark);
+      document.documentElement.classList.toggle('light', !nextDark);
+      try { localStorage.setItem('iracing_2027s1_theme', nextDark ? 'dark' : 'light'); } catch (e) {}
+      updateThemeBtn();
+    });
+    updateThemeBtn();
+
+    render();
+  </script>
+</body>
+</html>
