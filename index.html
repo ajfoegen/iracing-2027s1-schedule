@@ -729,9 +729,9 @@
         const memberPills = item.members.length > 1
           ? `<div class="flex flex-wrap gap-1 mt-1.5">
               ${item.members.map((m) => `
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] font-normal leading-tight" title="${escapeHtml(m.name)}">
+                <button type="button" data-series-id="${m.id}" class="series-trigger text-[10px] px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--primary)] hover:text-[var(--link)] font-normal leading-tight transition-colors cursor-pointer" title="View full schedule for ${escapeHtml(m.name)}">
                   ${escapeHtml(shortSeriesLabel(m.name))}${m.fixed && !shortSeriesLabel(m.name).includes("Fixed") ? " · Fix" : ""}${m.team ? " · Team" : ""}
-                </span>
+                </button>
               `).join("")}
             </div>`
           : `<div class="text-[11px] text-[var(--muted-foreground)] font-normal mt-1 truncate" title="${escapeHtml(item.members[0].cars)}">${escapeHtml(item.members[0].cars)}</div>`;
@@ -929,7 +929,7 @@
             <div class="flex items-center justify-between gap-2 py-1 border-t border-[var(--border)]/60 first:border-t-0">
               <div class="min-w-0 flex items-center gap-1.5 flex-wrap">
                 <span class="inline-flex items-center justify-center w-4 h-4 rounded text-[10px] font-bold border lic-${m.cls}">${m.cls}</span>
-                <span class="text-xs text-[var(--foreground)] font-medium truncate">${escapeHtml(shortSeriesLabel(m.name))}</span>
+                <button type="button" data-series-id="${m.id}" data-sw="${sw}" class="series-trigger text-left text-xs text-[var(--foreground)] hover:text-[var(--link)] hover:underline font-medium truncate cursor-pointer" title="View full schedule for ${escapeHtml(m.name)}">${escapeHtml(shortSeriesLabel(m.name))}</button>
                 ${m.fixed ? `<span class="text-[10px] px-1 rounded border fixed-pill font-medium">Fixed</span>` : ""}
                 ${m.team ? `<span class="text-[10px] px-1 rounded bg-[var(--accent)] text-[var(--muted-foreground)] font-medium">Team</span>` : ""}
               </div>
@@ -1024,6 +1024,30 @@
       bindItemInteractions(container, items);
     }
 
+    const SERIES_BY_ID = new Map(ALL_SERIES.map((s) => [s.id, s]));
+
+    function buildSingleSeriesItem(s) {
+      const weeksBySw = {};
+      for (const w of s.weeks) {
+        weeksBySw[w.sw] = buildWeekEntry(w.sw, [s]);
+      }
+      return {
+        key: "S-" + s.id,
+        title: s.name,
+        cat: s.cat,
+        classes: [s.cls],
+        minClassOrder: CLASS_ORDER[s.cls],
+        members: [s],
+        weeksBySw,
+        splitWeeks: [],
+        anyRain: s.rain,
+        anyFixed: s.fixed,
+        allFixed: s.fixed,
+        anyTeam: s.team,
+        numWeeks: s.weeks.length,
+      };
+    }
+
     function bindItemInteractions(container, items) {
       const byKey = new Map(items.map((it) => [it.key, it]));
       container.querySelectorAll(".star-btn").forEach((btn) => {
@@ -1040,14 +1064,27 @@
           if (item) openModal(item, sw);
         });
       });
+      container.querySelectorAll(".series-trigger").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const s = SERIES_BY_ID.get(Number(el.dataset.seriesId));
+          const sw = el.dataset.sw ? Number(el.dataset.sw) : null;
+          if (s) openModal(buildSingleSeriesItem(s), sw);
+        });
+      });
     }
 
-    function openModal(item, highlightSw) {
+    function openModal(item, highlightSw, backItem) {
       const modal = document.getElementById("detail-modal");
       const header = document.getElementById("modal-header");
       const body = document.getElementById("modal-body");
 
       header.innerHTML = `
+        ${backItem ? `
+          <button id="modal-back-group" type="button" class="text-[11px] text-[var(--link)] hover:underline mb-1 inline-flex items-center gap-1 font-medium">
+            ← Back to ${escapeHtml(backItem.title)}
+          </button>
+        ` : ""}
         <div class="flex items-center gap-1.5 flex-wrap mb-1">
           ${renderClassBadges(item.classes)}
           <span class="text-[11px] px-1.5 py-0.5 rounded border font-medium cat-${item.cat}">
@@ -1062,17 +1099,17 @@
       const membersSection = `
         <section class="space-y-2">
           <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
-            ${item.members.length > 1 ? "Consolidated Series Details" : "Series Details"}
+            ${item.members.length > 1 ? "Consolidated Series Details (click any series for its individual schedule)" : "Series Details"}
           </h3>
           <div class="grid grid-cols-1 ${item.members.length > 1 ? "sm:grid-cols-2" : ""} gap-2">
             ${item.members.map((m) => `
               <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="inline-flex items-center justify-center w-5 h-5 rounded text-[11px] font-bold border lic-${m.cls} shrink-0">${m.cls}</span>
-                    <span class="font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(m.name)}</span>
-                  </div>
-                  <span class="text-[11px] text-[var(--muted-foreground)] shrink-0">p.${m.pg}</span>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="inline-flex items-center justify-center w-5 h-5 rounded text-[11px] font-bold border lic-${m.cls} shrink-0">${m.cls}</span>
+                  ${item.members.length > 1
+                    ? `<button type="button" data-modal-sid="${m.id}" class="modal-series-btn text-left font-semibold text-[var(--foreground)] hover:text-[var(--link)] hover:underline leading-snug cursor-pointer">${escapeHtml(m.name)}</button>`
+                    : `<span class="font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(m.name)}</span>`
+                  }
                 </div>
                 <div class="flex flex-wrap gap-1">
                   ${m.fixed ? `<span class="text-[11px] px-1.5 py-0.5 rounded border fixed-pill font-medium">Fixed Setup</span>` : `<span class="text-[11px] px-1.5 py-0.5 rounded bg-[var(--accent)] text-[var(--muted-foreground)]">Open Setup</span>`}
@@ -1172,6 +1209,18 @@
         </section>
       `;
 
+      const backBtn = document.getElementById("modal-back-group");
+      if (backBtn && backItem) {
+        backBtn.addEventListener("click", () => openModal(backItem, highlightSw));
+      }
+      body.querySelectorAll(".modal-series-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const s = SERIES_BY_ID.get(Number(btn.dataset.modalSid));
+          if (s) openModal(buildSingleSeriesItem(s), highlightSw, item);
+        });
+      });
+
+      body.scrollTop = 0;
       modal.classList.remove("hidden");
       document.body.style.overflow = "hidden";
     }
