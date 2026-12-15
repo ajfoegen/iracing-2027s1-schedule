@@ -1406,7 +1406,7 @@
                 type="button"
                 data-item-key="${escapeHtml(r.item.key)}"
                 data-sw="${sw}"
-                class="cell-trigger w-full flex items-center justify-between gap-3 px-3 py-1.5 text-left hover:bg-[var(--accent)]/50 transition-colors cursor-pointer"
+                class="cell-trigger w-full flex items-center justify-between gap-3 px-3 py-1.5 text-left border-b border-[var(--border)]/60 lg:odd:border-r hover:bg-[var(--accent)]/50 transition-colors cursor-pointer"
               >
                 <span class="text-xs sm:text-sm font-medium text-[var(--foreground)]/75 truncate">${escapeHtml(r.title)}</span>
                 <span class="text-xs text-[var(--muted-foreground)] shrink-0">Off</span>
@@ -1420,7 +1420,7 @@
               type="button"
               data-item-key="${escapeHtml(r.item.key)}"
               data-sw="${sw}"
-              class="cell-trigger w-full flex items-center justify-between gap-3 px-3 py-1.5 text-left hover:bg-[var(--accent)]/50 transition-colors cursor-pointer"
+              class="cell-trigger w-full flex items-center justify-between gap-3 px-3 py-1.5 text-left border-b border-[var(--border)]/60 lg:odd:border-r hover:bg-[var(--accent)]/50 transition-colors cursor-pointer"
             >
               <span class="text-xs sm:text-sm font-medium text-[var(--foreground)] truncate">${escapeHtml(r.title)}</span>
               <span class="text-xs sm:text-sm text-[var(--muted-foreground)] truncate text-right shrink min-w-0" title="${escapeHtml(trackLabel)}">${escapeHtml(trackLabel)}${ownedCheckHtml(r.track)}</span>
@@ -1435,8 +1435,10 @@
               <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--foreground)]">${CLASS_LABELS[cls]}</h2>
               <span class="text-[11px] text-[var(--muted-foreground)]">${rows.length}</span>
             </div>
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] divide-y divide-[var(--border)]/60 overflow-hidden">
-              ${rowsHtml}
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+              <div class="grid grid-cols-1 lg:grid-cols-2 -mb-px">
+                ${rowsHtml}
+              </div>
             </div>
           </section>
         `;
