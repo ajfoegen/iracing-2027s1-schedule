@@ -1462,6 +1462,33 @@
     }
 
     // ---- Starting Soon: Cadence Parser & Live Countdown ----
+    // Verified odd-UTC-hour 2-hour series (PDF omits even/odd for most 2-hour series)
+    const ODD_UTC_SERIES_IDS = new Set([
+      // Sports Car (verified against iRacing official GMT schedule)
+      47,  // TCR Virtual Challenge (Open) — alternates with #48 TCR Fixed (Even :45)
+      58,  // IMSA Vintage Series (Odd :00)
+      60,  // iRacing Porsche Cup by CONSPIT (Open) — alternates with #59 Porsche Cup Fixed (Even :45)
+      65,  // Sports Car Challenge by Falken Tyre — alternates with #55 GT4 Challenge & #61 LMP3 Trophy (Even :30)
+      67,  // Supercars Series — alternates with #68 Supercars Australian Servers (Even :15)
+      71,  // GT3 Challenge Fixed by Fanatec (Odd :15) — alternates with #70 GT Sprint (Even :00)
+      75,  // GTE Sprint Series (Odd :00)
+      79,  // IMSA iRacing Series - Fixed — alternates with #80 IMSA Open (Even :45)
+      // Formula Car
+      93,  // Formula C - Super Formula Lights (Fixed) — alternates with #92 SFL Open (Even :45)
+      94,  // Formula C - Dallara F3 (Fixed) — alternates with #91 Dallara F3 Open (Even :15)
+      97,  // Lotus 49 Grand Prix Legends — alternates with #96 Lotus 79 (Even :30)
+      98,  // Formula B - Super Formula (Fixed) — alternates with #99 Super Formula Open (Even :30)
+      101, // INDYCAR Series (Fixed) — Odd :15
+      103, // Formula A - Cosworth Cup GP (Fixed) — alternates with #102 Formula A Open (Even :00)
+      // Oval
+      9,   // SK Modified Weekly Series (Open) — alternates with #8 SK Modified Fixed (Even :00)
+      11,  // CARS Tour Late Model Stocks (Open) — alternates with #5 CARS Tour Fixed (Even :15)
+      16,  // NASCAR Gen 4 Grand National — alternates with #15 Gen 4 Cup (Even :30)
+      18,  // NASCAR Tour Modified (Open) — alternates with #19 Tour Modified Fixed (Even :00)
+      21,  // Super Late Model (Open) — alternates with #22 Super Late Model Fixed (Even :15)
+      27,  // NASCAR iRacing Class B Series (Open) — Odd :00
+    ]);
+
     const DAY_MAP = {
       sun: 0, sunday: 0, sundays: 0,
       mon: 1, monday: 1, mondays: 1,
@@ -1570,13 +1597,16 @@
         return nextRepeatingSlot(nowMs, 1, mins, null);
       }
 
-      // Every 2 hours
+      // Every 2 hours (iRacing alternates paired series on even vs odd UTC hours)
       if (racePart.includes("2 hours")) {
         let min = 0;
         if (racePart.includes("15")) min = 15;
         else if (racePart.includes("30")) min = 30;
         else if (racePart.includes("45")) min = 45;
-        const parity = racePart.includes("odd") ? 1 : 0;
+        let parity = 0;
+        if (racePart.includes("odd")) parity = 1;
+        else if (racePart.includes("even")) parity = 0;
+        else if (ODD_UTC_SERIES_IDS.has(series.id)) parity = 1;
         return nextRepeatingSlot(nowMs, 2, [min], parity);
       }
 
