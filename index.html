@@ -73,8 +73,6 @@
     .dark .cat-DR, :not(.light) .cat-DR { color: #34d399; }
     .dark .cat-UN, :not(.light) .cat-UN { color: #94a3b8; }
 
-    .owned-pill { background: rgba(16, 185, 129, 0.14); color: #059669; border-color: rgba(16, 185, 129, 0.3); }
-    .dark .owned-pill, :not(.light) .owned-pill { color: #34d399; }
 
     .rain-pill { background: rgba(56, 189, 248, 0.15); color: #0284c7; border-color: rgba(56, 189, 248, 0.3); }
     .dark .rain-pill, :not(.light) .rain-pill { color: #38bdf8; }
@@ -122,11 +120,6 @@
 
       <!-- View Switcher, Star Picker & Theme Toggle -->
       <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-        <button id="btn-content-picker" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] hover:border-[var(--primary)] transition-colors" title="Check off the tracks and cars you own">
-          <span class="text-emerald-500 font-bold">✓</span>
-          <span>My Content</span>
-          <span id="content-btn-count" class="text-[11px] text-[var(--muted-foreground)]"></span>
-        </button>
         <button id="btn-star-picker" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] hover:border-[var(--primary)] transition-colors" title="Star multiple series on one page">
           <span class="text-amber-400">★</span>
           <span>Pick Series</span>
@@ -209,12 +202,6 @@
           <button id="toggle-starred" type="button" class="filter-chip text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-medium transition-colors">
             ★ Starred <span id="starred-count" class="ml-0.5 opacity-80"></span>
           </button>
-          <button id="toggle-owned-track" type="button" class="filter-chip text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-medium transition-colors">
-            ✓ Owned Track
-          </button>
-          <button id="toggle-owned-car" type="button" class="filter-chip text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-medium transition-colors">
-            ✓ Owned Car
-          </button>
         </div>
 
         <div class="flex items-center gap-2">
@@ -292,41 +279,6 @@
     </div>
   </div>
 
-  <!-- My Content (Tracks & Cars) Checklist Modal -->
-  <div id="content-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="bg-[var(--background)] border border-[var(--border)] rounded-t-2xl sm:rounded-xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 border-b border-[var(--border)] bg-[var(--card)] shrink-0 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">✓ My Tracks &amp; Cars</h2>
-            <span id="content-summary" class="text-xs px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] font-medium"></span>
-          </div>
-          <button id="content-close" type="button" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)] text-sm shrink-0" aria-label="Close content checklist">✕</button>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="inline-flex rounded-lg bg-[var(--background)] border border-[var(--border)] p-0.5 text-xs shrink-0">
-            <button id="content-tab-tracks" type="button" class="px-2.5 py-1 rounded-md font-medium transition-colors">Tracks</button>
-            <button id="content-tab-cars" type="button" class="px-2.5 py-1 rounded-md font-medium transition-colors">Cars</button>
-          </div>
-          <div class="relative flex-1 min-w-[140px] max-w-xs">
-            <input
-              id="content-search"
-              type="search"
-              placeholder="Search tracks..."
-              class="w-full text-xs pl-3 pr-3 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--primary)]"
-            />
-          </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button id="content-select-free" type="button" class="text-xs px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium">Free Only</button>
-            <button id="content-select-all" type="button" class="text-xs px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium">All</button>
-            <button id="content-clear" type="button" class="text-xs px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium">Clear</button>
-            <button id="content-done" type="button" class="text-xs px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Done</button>
-          </div>
-        </div>
-      </div>
-      <div id="content-body" class="overflow-y-auto p-3 sm:p-4 text-xs"></div>
-    </div>
-  </div>
 
 
   <script>
@@ -366,68 +318,6 @@
       DR: "Dirt Road",
       UN: "Unranked",
     };
-
-    const FREE_TRACK_VENUES = new Set([
-      "Charlotte Motor Speedway",
-      "Circuit de Lédenon",
-      "Circuito de Navarra",
-      "Concord Speedway",
-      "Daytona Rallycross and Dirt Road",
-      "Lanier National Speedway",
-      "Lime Rock Park",
-      "Motorsport Arena Oschersleben",
-      "Okayama International Circuit",
-      "Oran Park Raceway",
-      "Oulton Park Circuit",
-      "Oxford Plains Speedway",
-      "Rudskogen Motorsenter",
-      "Snetterton Circuit",
-      "South Boston Speedway",
-      "Southern National Motorsports Park",
-      "Summit Point Raceway",
-      "Thompson Speedway Motorsports Park",
-      "Tsukuba Circuit",
-      "USA International Speedway",
-      "Virginia International Raceway",
-      "WeatherTech Raceway at Laguna Seca",
-      "Wild West Motorsports Park",
-      "Winton Motor Raceway",
-      "[Legacy] Kentucky Speedway",
-      "[Legacy] Michigan International Speedway",
-      "[Legacy] Phoenix Raceway",
-      "[Legacy] Pocono Raceway",
-      "[Legacy] Silverstone Circuit",
-      "[Legacy] Texas Motor Speedway",
-    ]);
-
-    const FREE_CARS = new Set([
-      "BMW M2 Racing (G87)",
-      "Cadillac CTS-V Racecar",
-      "Dirt Legends Ford '34 Coupe",
-      "Dirt Micro Sprint Car - Non-Winged",
-      "Dirt Micro Sprint Car - Winged",
-      "Dirt Mini Stock",
-      "Dirt Street Stock",
-      "Formula Vee - Classic",
-      "Formula Vee - Conqueror",
-      "Formula Vee - Sabre",
-      "Global Mazda MX-5 Cup",
-      "Kia Optima",
-      "Legends Ford '34 Coupe",
-      "Lucas Oil Off Road Pro 2 Lite",
-      "Mini Stock",
-      "Ray FF1600",
-      "SCCA Spec Racer Ford",
-      "Street Stock - Casino M2",
-      "Street Stock - Eagle T3",
-      "Street Stock - Panther C1",
-      "Toyota GR86",
-      "VW Beetle",
-      "VW Beetle - Lite",
-      "[Legacy] Dallara DW12",
-      "[Legacy] NASCAR Cup Chevrolet Impala COT - 2009",
-      "[Legacy] NASCAR Truck Chevrolet Silverado - 2008",
-    ]);
 
     const CLASS_ORDER = { R: 0, D: 1, C: 2, B: 3, A: 4 };
 
@@ -670,27 +560,6 @@
       return Math.min(12, Math.max(1, w));
     }
 
-    function getTrackVenue(track) {
-      const idx = track.indexOf(" - ");
-      return (idx === -1 ? track : track.slice(0, idx)).trim();
-    }
-
-    function parseCarsList(str) {
-      if (!str || str.includes("See race week")) return [];
-      return str.split(",").map((c) => c.trim()).filter(Boolean);
-    }
-
-    const ALL_TRACK_VENUES = [...new Set(
-      RAW_DATA.T.map(getTrackVenue).filter((v) => v && v !== "Nürburgring Combined")
-    )].sort((a, b) => a.localeCompare(b));
-
-    const ALL_CARS = [...new Set(
-      ALL_SERIES.flatMap((s) => [
-        ...parseCarsList(s.cars),
-        ...s.weeks.flatMap((w) => parseCarsList(w.weekCars)),
-      ])
-    )].sort((a, b) => a.localeCompare(b));
-
     // Persistent favorites & owned content
     function loadStarred() {
       try {
@@ -704,20 +573,6 @@
         localStorage.setItem("iracing_2027s1_road_stars", JSON.stringify([...set]));
       } catch {}
     }
-    function loadOwnedSet(key, defaultSet) {
-      try {
-        const raw = localStorage.getItem(key);
-        if (raw === null) return new Set(defaultSet);
-        return new Set(JSON.parse(raw));
-      } catch {
-        return new Set(defaultSet);
-      }
-    }
-    function saveOwnedSet(key, set) {
-      try {
-        localStorage.setItem(key, JSON.stringify([...set]));
-      } catch {}
-    }
 
     const CURRENT_WEEK = detectCurrentWeek();
     const state = {
@@ -728,17 +583,11 @@
       fixedOnly: false,
       enduranceOnly: false,
       starredOnly: false,
-      ownedTrackOnly: false,
-      ownedCarOnly: false,
       consolidate: true,
       selectedWeek: CURRENT_WEEK,
       starred: loadStarred(),
-      ownedTracks: loadOwnedSet("iracing_2027s1_owned_tracks", FREE_TRACK_VENUES),
-      ownedCars: loadOwnedSet("iracing_2027s1_owned_cars", FREE_CARS),
       mobileFiltersOpen: false,
       pickerCat: "ALL",
-      contentTab: "tracks",
-      contentSearch: "",
     };
 
     function isEnduranceSeries(s) {
@@ -749,33 +598,6 @@
       });
     }
 
-    function isTrackOwned(track) {
-      const venue = getTrackVenue(track);
-      if (venue === "Nürburgring Combined") {
-        return state.ownedTracks.has("Nürburgring Grand-Prix-Strecke") && state.ownedTracks.has("Nürburgring Nordschleife");
-      }
-      return state.ownedTracks.has(venue);
-    }
-
-    function hasOwnedCarForSeries(s, sw) {
-      if (sw && s.weeksBySw[sw] && s.weeksBySw[sw].weekCars) {
-        return parseCarsList(s.weeksBySw[sw].weekCars).some((c) => state.ownedCars.has(c));
-      }
-      if (s.rotating) {
-        return s.weeks.some((w) => parseCarsList(w.weekCars).some((c) => state.ownedCars.has(c)));
-      }
-      return parseCarsList(s.cars).some((c) => state.ownedCars.has(c));
-    }
-
-    function hasOwnedCarForItem(item, sw) {
-      return item.members.some((m) => hasOwnedCarForSeries(m, sw));
-    }
-
-    function ownedCheckHtml(track) {
-      return isTrackOwned(track)
-        ? ` <span class="text-emerald-500 font-bold" title="Track owned">✓</span>`
-        : "";
-    }
 
     function escapeHtml(str) {
       return String(str)
@@ -801,15 +623,12 @@
 
     function getFilteredItems() {
       const q = state.search.trim().toLowerCase();
-      const targetSw = (state.view === "week" || state.view === "simple") ? state.selectedWeek : (state.view === "soon" ? CURRENT_WEEK : null);
-
       const matchingSeries = ALL_SERIES.filter((s) => {
         if (state.cat !== "ALL" && s.cat !== state.cat) return false;
         if (state.classes.size > 0 && !state.classes.has(s.cls)) return false;
         if (state.fixedOnly && !s.fixed) return false;
         if (state.enduranceOnly && !isEnduranceSeries(s)) return false;
         if (state.starredOnly && !state.starred.has(s.id)) return false;
-        if (state.ownedCarOnly && !hasOwnedCarForSeries(s, targetSw)) return false;
         if (q) {
           const hay = [
             s.name,
@@ -821,13 +640,7 @@
         return true;
       });
 
-      const items = buildScheduleItems(state.consolidate, matchingSeries);
-      if (state.ownedTrackOnly && state.view === "grid") {
-        return items.filter((item) =>
-          Object.values(item.weeksBySw).some((w) => w.branches.some((b) => isTrackOwned(b.track)))
-        );
-      }
-      return items;
+      return buildScheduleItems(state.consolidate, matchingSeries);
     }
 
     function renderControls(filtered, totalUnfiltered) {
@@ -871,12 +684,6 @@
       document.getElementById("toggle-fixed").className = chipStyle(state.fixedOnly);
       document.getElementById("toggle-endurance").className = chipStyle(state.enduranceOnly);
       document.getElementById("toggle-starred").className = chipStyle(state.starredOnly);
-      document.getElementById("toggle-owned-track").className = chipStyle(state.ownedTrackOnly);
-      document.getElementById("toggle-owned-car").className = chipStyle(state.ownedCarOnly);
-      const contentCountEl = document.getElementById("content-btn-count");
-      if (contentCountEl) {
-        contentCountEl.textContent = `(${state.ownedTracks.size}T·${state.ownedCars.size}C)`;
-      }
 
       // Count starred items in current mode & total starred series on Pick Series button
       const allItems = buildScheduleItems(state.consolidate);
@@ -902,8 +709,6 @@
         + (state.fixedOnly ? 1 : 0)
         + (state.enduranceOnly ? 1 : 0)
         + (state.starredOnly ? 1 : 0)
-        + (state.ownedTrackOnly ? 1 : 0)
-        + (state.ownedCarOnly ? 1 : 0)
         + (!state.consolidate ? 1 : 0);
 
       const mfCount = document.getElementById("mobile-filter-count");
@@ -1037,7 +842,7 @@
               return `
                 <div class="rounded-md bg-[var(--background)]/80 border border-[var(--border)] px-2 py-1.5">
                   <div class="text-[10px] font-semibold text-[var(--primary)] leading-tight">${escapeHtml(who)}</div>
-                  <div class="text-xs font-medium text-[var(--foreground)] leading-snug mt-0.5">${escapeHtml(main)}${ownedCheckHtml(br.track)}</div>
+                  <div class="text-xs font-medium text-[var(--foreground)] leading-snug mt-0.5">${escapeHtml(main)}</div>
                   <div class="text-[11px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(cfg || "Default Layout")}</div>
                   <div class="flex items-center gap-1.5 mt-1 flex-wrap">
                     <span class="text-[10px] text-[var(--muted-foreground)] tabular-nums">${escapeHtml(br.lens.join(" / "))}</span>
@@ -1062,15 +867,13 @@
 
           const { main, cfg } = splitTrack(w.track);
           const lenStr = w.lens.join(" / ");
-          const owned = isTrackOwned(w.track);
-          const dimCls = state.ownedTrackOnly && !owned ? "opacity-35" : "";
           return `
             <td
               data-item-key="${escapeHtml(item.key)}"
               data-sw="${wd.sw}"
-              class="cell-trigger px-3 py-2.5 border-b border-r border-[var(--border)] align-top cursor-pointer hover:bg-[var(--accent)]/60 transition-colors ${isCurrent ? "bg-[var(--primary)]/5" : ""} ${dimCls}"
+              class="cell-trigger px-3 py-2.5 border-b border-r border-[var(--border)] align-top cursor-pointer hover:bg-[var(--accent)]/60 transition-colors ${isCurrent ? "bg-[var(--primary)]/5" : ""}"
             >
-              <div class="text-xs font-medium text-[var(--foreground)] leading-snug">${escapeHtml(main)}${ownedCheckHtml(w.track)}</div>
+              <div class="text-xs font-medium text-[var(--foreground)] leading-snug">${escapeHtml(main)}</div>
               <div class="text-[11px] text-[var(--muted-foreground)] leading-snug mt-0.5">${escapeHtml(cfg || "Default Layout")}</div>
               ${w.weekCars ? `<div class="text-[11px] text-[var(--link)] leading-snug mt-1 line-clamp-2">${escapeHtml(w.weekCars)}</div>` : ""}
               <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
@@ -1178,16 +981,9 @@
         }
       }
 
-      const filteredCards = state.ownedTrackOnly
-        ? displayCards.filter((c) => !c.isOff && isTrackOwned(c.track))
-        : displayCards;
-      const racingCount = filteredCards.filter((c) => !c.isOff).length;
-      const offThisWeek = filteredCards.filter((c) => c.isOff).length;
-      if (!filteredCards.length) {
-        container.innerHTML = `<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 text-center"><p class="text-sm font-medium">No owned tracks racing in Week ${sw} (${wd.short})</p><p class="text-xs text-[var(--muted-foreground)] mt-1">Try another week or update your tracks in My Content.</p></div>`;
-        return;
-      }
-      const cardsHtml = filteredCards.map((card) => {
+      const racingCount = displayCards.filter((c) => !c.isOff).length;
+      const offThisWeek = displayCards.filter((c) => c.isOff).length;
+      const cardsHtml = displayCards.map((card) => {
         const catBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded border font-medium cat-${card.cat}">${CAT_SHORT[card.cat] || card.cat}</span>`;
 
         if (card.isOff) {
@@ -1283,7 +1079,7 @@
               >
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
-                    <div class="text-xs font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(main)}${ownedCheckHtml(card.track)}</div>
+                    <div class="text-xs font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(main)}</div>
                     <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${escapeHtml(cfg || "Default Layout")}</div>
                   </div>
 
@@ -1375,24 +1171,18 @@
           modalItems.push(item);
           const w = item.weeksBySw[sw];
           if (!w) {
-            if (!state.ownedTrackOnly) {
-              rows.push({ item, title: item.title, isOff: true });
-              totalOff++;
-            }
+            rows.push({ item, title: item.title, isOff: true });
+            totalOff++;
           } else if (!w.isSplit) {
-            if (!state.ownedTrackOnly || isTrackOwned(w.track)) {
-              rows.push({ item, title: item.title, track: w.track, isOff: false });
-              totalRacing++;
-            }
+            rows.push({ item, title: item.title, track: w.track, isOff: false });
+            totalRacing++;
           } else {
             for (const br of w.branches) {
-              if (!state.ownedTrackOnly || isTrackOwned(br.track)) {
-                const brTitle = br.members.length === 1
-                  ? br.members[0].name
-                  : br.members.map((m) => shortSeriesLabel(m.name)).join(" & ");
-                rows.push({ item, title: brTitle, track: br.track, isOff: false });
-                totalRacing++;
-              }
+              const brTitle = br.members.length === 1
+                ? br.members[0].name
+                : br.members.map((m) => shortSeriesLabel(m.name)).join(" & ");
+              rows.push({ item, title: brTitle, track: br.track, isOff: false });
+              totalRacing++;
             }
           }
         }
@@ -1423,7 +1213,7 @@
               class="cell-trigger w-full flex items-center justify-between gap-3 px-3 py-1.5 text-left border-b border-[var(--border)]/60 lg:odd:border-r hover:bg-[var(--accent)]/50 transition-colors cursor-pointer"
             >
               <span class="text-xs sm:text-sm font-medium text-[var(--foreground)] truncate">${escapeHtml(r.title)}</span>
-              <span class="text-xs sm:text-sm text-[var(--muted-foreground)] truncate text-right shrink min-w-0" title="${escapeHtml(trackLabel)}">${escapeHtml(trackLabel)}${ownedCheckHtml(r.track)}</span>
+              <span class="text-xs sm:text-sm text-[var(--muted-foreground)] truncate text-right shrink min-w-0" title="${escapeHtml(trackLabel)}">${escapeHtml(trackLabel)}</span>
             </button>
           `;
         }).join("");
@@ -1672,10 +1462,7 @@
           if (state.fixedOnly && !s.fixed) continue;
           if (state.enduranceOnly && !isEnduranceSeries(s)) continue;
           if (state.starredOnly && !state.starred.has(s.id)) continue;
-          if (state.ownedCarOnly && !hasOwnedCarForSeries(s, sw)) continue;
-
           const mw = s.weeksBySw[sw];
-          if (state.ownedTrackOnly && (!mw || !isTrackOwned(mw.track))) continue;
 
           const nextTs = getNextRaceTime(s, nowMs);
           if (!nextTs) continue;
@@ -1761,7 +1548,7 @@
                 >
                   <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
-                      <div class="text-xs font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(trackObj.main)}${ownedCheckHtml(e.mw.track)}</div>
+                      <div class="text-xs font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(trackObj.main)}</div>
                       <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${escapeHtml(trackObj.cfg || "Default Layout")}</div>
                     </div>
                     <span class="text-xs font-medium text-[var(--foreground)] tabular-nums shrink-0">${escapeHtml(e.mw.len)}</span>
@@ -1857,15 +1644,6 @@
       });
     }
 
-    function formatCarsWithOwned(carsStr) {
-      const list = parseCarsList(carsStr);
-      if (!list.length) return escapeHtml(carsStr);
-      return list.map((c) => state.ownedCars.has(c)
-        ? `<span class="text-emerald-600 dark:text-emerald-400 font-medium">${escapeHtml(c)} ✓</span>`
-        : escapeHtml(c)
-      ).join(", ");
-    }
-
     let modalTickerId = null;
     function stopModalTicker() {
       if (modalTickerId !== null) {
@@ -1889,7 +1667,6 @@
     function openModal(item, highlightSw, backItem) {
       stopModalTicker();
       const nowMs = Date.now();
-      const ownedWeeksCount = Object.values(item.weeksBySw).filter((w) => w.branches.some((b) => isTrackOwned(b.track))).length;
       const modal = document.getElementById("detail-modal");
       const header = document.getElementById("modal-header");
       const body = document.getElementById("modal-body");
@@ -1946,7 +1723,7 @@
                   ${m.team ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-[var(--accent)] text-[var(--foreground)] font-medium">Team Racing</span>` : ""}
                 </div>
                 <div class="text-[var(--muted-foreground)] space-y-0.5 pt-1 border-t border-[var(--border)]/60">
-                  <div><strong class="text-[var(--foreground)]">Cars:</strong> ${formatCarsWithOwned(m.cars)}</div>
+                  <div><strong class="text-[var(--foreground)]">Cars:</strong> ${escapeHtml(m.cars)}</div>
                   <div><strong class="text-[var(--foreground)]">Cadence:</strong> ${escapeHtml(m.cad)}</div>
                   <div><strong class="text-[var(--foreground)]">License:</strong> ${escapeHtml(m.lic)}</div>
                   <div><strong class="text-[var(--foreground)]">Grid:</strong> Min ${m.minEntries} · Split ${m.splitAt} · ${m.drops} drops</div>
@@ -1985,7 +1762,7 @@
               <div class="rounded-md border border-[var(--border)] bg-[var(--background)]/80 p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                 <div class="min-w-0">
                   <div class="text-[11px] font-semibold text-[var(--primary)]">${escapeHtml(who)}</div>
-                  <div class="font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(main)}${ownedCheckHtml(br.track)}${cfg ? ` <span class="font-normal text-[var(--muted-foreground)]">— ${escapeHtml(cfg)}</span>` : ""}</div>
+                  <div class="font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(main)}${cfg ? ` <span class="font-normal text-[var(--muted-foreground)]">— ${escapeHtml(cfg)}</span>` : ""}</div>
                   <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${escapeHtml(br.notes)}</div>
                 </div>
                 <div class="flex sm:flex-col items-center sm:items-end gap-1 shrink-0">
@@ -2028,7 +1805,7 @@
                 <div class="text-[11px] text-[var(--muted-foreground)]">${wd.short}</div>
               </div>
               <div class="min-w-0">
-                <div class="font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(main)}${ownedCheckHtml(br.track)}${cfg ? ` <span class="font-normal text-[var(--muted-foreground)]">— ${escapeHtml(cfg)}</span>` : ""}</div>
+                <div class="font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(main)}${cfg ? ` <span class="font-normal text-[var(--muted-foreground)]">— ${escapeHtml(cfg)}</span>` : ""}</div>
                 ${br.weekCars ? `<div class="text-[var(--link)] mt-0.5">${escapeHtml(br.weekCars)}</div>` : ""}
                 <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${escapeHtml(br.notes)}</div>
                 ${br.limits ? `<div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">Limits: ${escapeHtml(br.limits)}</div>` : ""}
@@ -2046,7 +1823,7 @@
         ${membersSection}
         <section class="space-y-2">
           <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
-            Full Schedule (${item.numWeeks < 12 ? `12 weeks · ${item.numWeeks} racing` : `${item.numWeeks} weeks`} · ${ownedWeeksCount}/${item.numWeeks} tracks owned)
+            Full Schedule (${item.numWeeks < 12 ? `12 weeks · ${item.numWeeks} racing` : `${item.numWeeks} weeks`})
           </h3>
           <div class="space-y-1.5">${weeksRows}</div>
         </section>
@@ -2103,8 +1880,6 @@
       state.fixedOnly = false;
       state.enduranceOnly = false;
       state.starredOnly = false;
-      state.ownedTrackOnly = false;
-      state.ownedCarOnly = false;
       state.consolidate = true;
       document.getElementById("search-input").value = "";
       document.getElementById("toggle-consolidate").checked = true;
@@ -2243,89 +2018,6 @@
     }
 
 
-    function openContentModal() {
-      renderContentModal();
-      document.getElementById("content-modal").classList.remove("hidden");
-      document.body.style.overflow = "hidden";
-    }
-
-    function closeContentModal() {
-      document.getElementById("content-modal").classList.add("hidden");
-      document.body.style.overflow = "";
-    }
-
-    function renderContentModal() {
-      const isTracks = state.contentTab === "tracks";
-      const allList = isTracks ? ALL_TRACK_VENUES : ALL_CARS;
-      const ownedSet = isTracks ? state.ownedTracks : state.ownedCars;
-      const freeSet = isTracks ? FREE_TRACK_VENUES : FREE_CARS;
-      const storageKey = isTracks ? "iracing_2027s1_owned_tracks" : "iracing_2027s1_owned_cars";
-
-      const activeTab = "bg-[var(--primary)] text-[var(--primary-foreground)]";
-      const idleTab = "text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
-      const tabT = document.getElementById("content-tab-tracks");
-      const tabC = document.getElementById("content-tab-cars");
-      tabT.className = `px-2.5 py-1 rounded-md font-medium transition-colors ${isTracks ? activeTab : idleTab}`;
-      tabC.className = `px-2.5 py-1 rounded-md font-medium transition-colors ${!isTracks ? activeTab : idleTab}`;
-      tabT.textContent = `Tracks (${state.ownedTracks.size}/${ALL_TRACK_VENUES.length})`;
-      tabC.textContent = `Cars (${state.ownedCars.size}/${ALL_CARS.length})`;
-
-      document.getElementById("content-summary").textContent =
-        `${state.ownedTracks.size} tracks · ${state.ownedCars.size} cars`;
-      const searchEl = document.getElementById("content-search");
-      searchEl.placeholder = isTracks ? "Search tracks..." : "Search cars...";
-
-      const q = state.contentSearch.trim().toLowerCase();
-      const filtered = q ? allList.filter((x) => x.toLowerCase().includes(q)) : allList;
-
-      const body = document.getElementById("content-body");
-      if (!filtered.length) {
-        body.innerHTML = `<div class="py-8 text-center text-[var(--muted-foreground)]">No matching ${isTracks ? "tracks" : "cars"} found.</div>`;
-        return;
-      }
-
-      body.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
-          ${filtered.map((name) => {
-            const on = ownedSet.has(name);
-            const isFree = freeSet.has(name);
-            return `
-              <button
-                type="button"
-                data-cname="${escapeHtml(name)}"
-                class="content-item-btn text-left px-2.5 py-1.5 rounded-lg border transition-colors flex items-center justify-between gap-2 ${
-                  on
-                    ? "border-emerald-500/70 bg-emerald-500/10 text-[var(--foreground)]"
-                    : "border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)]/50"
-                }"
-              >
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="inline-flex items-center justify-center w-4 h-4 rounded border text-[11px] font-bold shrink-0 ${
-                    on
-                      ? "bg-emerald-500 border-emerald-500 text-white"
-                      : "border-[var(--border)] bg-[var(--background)] text-transparent"
-                  }">✓</span>
-                  <span class="text-xs font-medium truncate" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
-                </div>
-                ${isFree ? `<span class="text-[10px] px-1.5 py-0.2 rounded border owned-pill font-medium shrink-0">Free</span>` : ""}
-              </button>
-            `;
-          }).join("")}
-        </div>
-      `;
-
-      body.querySelectorAll(".content-item-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const name = btn.dataset.cname;
-          if (ownedSet.has(name)) ownedSet.delete(name);
-          else ownedSet.add(name);
-          saveOwnedSet(storageKey, ownedSet);
-          renderContentModal();
-          render();
-        });
-      });
-    }
-
     function render() {
       const filtered = getFilteredItems();
       renderControls(filtered);
@@ -2395,8 +2087,6 @@
     document.getElementById("toggle-fixed").addEventListener("click", () => { state.fixedOnly = !state.fixedOnly; render(); });
     document.getElementById("toggle-endurance").addEventListener("click", () => { state.enduranceOnly = !state.enduranceOnly; render(); });
     document.getElementById("toggle-starred").addEventListener("click", () => { state.starredOnly = !state.starredOnly; render(); });
-    document.getElementById("toggle-owned-track").addEventListener("click", () => { state.ownedTrackOnly = !state.ownedTrackOnly; render(); });
-    document.getElementById("toggle-owned-car").addEventListener("click", () => { state.ownedCarOnly = !state.ownedCarOnly; render(); });
     document.getElementById("toggle-consolidate").addEventListener("change", (e) => {
       state.consolidate = e.target.checked;
       render();
@@ -2446,67 +2136,10 @@
     document.getElementById("detail-modal").addEventListener("click", (e) => {
       if (e.target.id === "detail-modal") closeModal();
     });
-    document.getElementById("btn-content-picker").addEventListener("click", openContentModal);
-    document.getElementById("content-close").addEventListener("click", closeContentModal);
-    document.getElementById("content-done").addEventListener("click", closeContentModal);
-    document.getElementById("content-modal").addEventListener("click", (e) => {
-      if (e.target.id === "content-modal") closeContentModal();
-    });
-    document.getElementById("content-tab-tracks").addEventListener("click", () => {
-      state.contentTab = "tracks";
-      state.contentSearch = "";
-      document.getElementById("content-search").value = "";
-      renderContentModal();
-    });
-    document.getElementById("content-tab-cars").addEventListener("click", () => {
-      state.contentTab = "cars";
-      state.contentSearch = "";
-      document.getElementById("content-search").value = "";
-      renderContentModal();
-    });
-    document.getElementById("content-search").addEventListener("input", (e) => {
-      state.contentSearch = e.target.value;
-      renderContentModal();
-    });
-    document.getElementById("content-select-free").addEventListener("click", () => {
-      if (state.contentTab === "tracks") {
-        state.ownedTracks = new Set(FREE_TRACK_VENUES);
-        saveOwnedSet("iracing_2027s1_owned_tracks", state.ownedTracks);
-      } else {
-        state.ownedCars = new Set(FREE_CARS);
-        saveOwnedSet("iracing_2027s1_owned_cars", state.ownedCars);
-      }
-      renderContentModal();
-      render();
-    });
-    document.getElementById("content-select-all").addEventListener("click", () => {
-      if (state.contentTab === "tracks") {
-        state.ownedTracks = new Set(ALL_TRACK_VENUES);
-        saveOwnedSet("iracing_2027s1_owned_tracks", state.ownedTracks);
-      } else {
-        state.ownedCars = new Set(ALL_CARS);
-        saveOwnedSet("iracing_2027s1_owned_cars", state.ownedCars);
-      }
-      renderContentModal();
-      render();
-    });
-    document.getElementById("content-clear").addEventListener("click", () => {
-      if (state.contentTab === "tracks") {
-        state.ownedTracks.clear();
-        saveOwnedSet("iracing_2027s1_owned_tracks", state.ownedTracks);
-      } else {
-        state.ownedCars.clear();
-        saveOwnedSet("iracing_2027s1_owned_cars", state.ownedCars);
-      }
-      renderContentModal();
-      render();
-    });
-
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeModal();
         closeStarPicker();
-        closeContentModal();
       }
     });
 
