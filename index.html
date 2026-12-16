@@ -1866,7 +1866,29 @@
       ).join(", ");
     }
 
+    let modalTickerId = null;
+    function stopModalTicker() {
+      if (modalTickerId !== null) {
+        clearInterval(modalTickerId);
+        modalTickerId = null;
+      }
+    }
+
+    function formatModalTimer(ms) {
+      if (ms <= 0) return "00:00";
+      const totalSec = Math.floor(ms / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (days > 0) return `${days}d ${hrs}h ${String(mins).padStart(2, "0")}m`;
+      if (hrs > 0) return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
     function openModal(item, highlightSw, backItem) {
+      stopModalTicker();
+      const nowMs = Date.now();
       const ownedWeeksCount = Object.values(item.weeksBySw).filter((w) => w.branches.some((b) => isTrackOwned(b.track))).length;
       const modal = document.getElementById("detail-modal");
       const header = document.getElementById("modal-header");
@@ -1895,14 +1917,28 @@
             ${item.members.length > 1 ? "Consolidated Series Details (click any series for its individual schedule)" : "Series Details"}
           </h3>
           <div class="grid grid-cols-1 ${item.members.length > 1 ? "sm:grid-cols-2" : ""} gap-2">
-            ${item.members.map((m) => `
+            ${item.members.map((m) => {
+              const nextTs = getNextRaceTime(m, nowMs);
+              const diffMs = nextTs ? nextTs - nowMs : null;
+              const isImminent = diffMs !== null && diffMs <= 30 * 60000;
+              return `
               <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 space-y-1.5">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="inline-flex items-center justify-center w-5 h-5 rounded text-[11px] font-bold border lic-${m.cls} shrink-0">${m.cls}</span>
-                  ${item.members.length > 1
-                    ? `<button type="button" data-modal-sid="${m.id}" class="modal-series-btn text-left font-semibold text-[var(--foreground)] hover:text-[var(--link)] hover:underline leading-snug cursor-pointer">${escapeHtml(m.name)}</button>`
-                    : `<span class="font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(m.name)}</span>`
-                  }
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded text-[11px] font-bold border lic-${m.cls} shrink-0">${m.cls}</span>
+                    ${item.members.length > 1
+                      ? `<button type="button" data-modal-sid="${m.id}" class="modal-series-btn text-left font-semibold text-[var(--foreground)] hover:text-[var(--link)] hover:underline leading-snug cursor-pointer">${escapeHtml(m.name)}</button>`
+                      : `<span class="font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(m.name)}</span>`
+                    }
+                  </div>
+                  ${nextTs ? `
+                    <span
+                      class="modal-next-timer shrink-0 text-[11px] font-semibold tabular-nums whitespace-nowrap ${isImminent ? "text-emerald-600 dark:text-emerald-400" : "text-[var(--primary)]"}"
+                      data-sid="${m.id}"
+                      data-ts="${nextTs}"
+                      title="Starts ${escapeHtml(formatLocalTime(nextTs))}"
+                    >Next race in ${formatModalTimer(diffMs)}</span>
+                  ` : ""}
                 </div>
                 <div class="flex flex-wrap gap-1">
                   ${m.fixed ? `<span class="text-[11px] px-1.5 py-0.5 rounded border fixed-pill font-medium">Fixed Setup</span>` : `<span class="text-[11px] px-1.5 py-0.5 rounded bg-[var(--accent)] text-[var(--muted-foreground)]">Open Setup</span>`}
@@ -1917,7 +1953,8 @@
                   <div><strong class="text-[var(--foreground)]">Incidents:</strong> ${escapeHtml(m.inc)}</div>
                 </div>
               </div>
-            `).join("")}
+              `;
+            }).join("")}
           </div>
         </section>
       `;
@@ -2029,9 +2066,32 @@
       body.scrollTop = 0;
       modal.classList.remove("hidden");
       document.body.style.overflow = "hidden";
+
+      modalTickerId = setInterval(() => {
+        if (modal.classList.contains("hidden")) {
+          stopModalTicker();
+          return;
+        }
+        const now = Date.now();
+        body.querySelectorAll(".modal-next-timer").forEach((el) => {
+          let ts = Number(el.dataset.ts);
+          if (ts <= now) {
+            const s = SERIES_BY_ID.get(Number(el.dataset.sid));
+            const next = s ? getNextRaceTime(s, now) : null;
+            if (next) {
+              ts = next;
+              el.dataset.ts = String(ts);
+              el.title = "Starts " + formatLocalTime(ts);
+            }
+          }
+          const rem = ts - now;
+          el.textContent = "Next race in " + formatModalTimer(rem);
+        });
+      }, 1000);
     }
 
     function closeModal() {
+      stopModalTicker();
       document.getElementById("detail-modal").classList.add("hidden");
       document.body.style.overflow = "";
     }
