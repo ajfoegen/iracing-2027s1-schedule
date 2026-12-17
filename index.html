@@ -101,7 +101,7 @@
     }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen m-0 p-0">
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen m-0 p-0 overflow-x-hidden">
   <div id="app" class="max-w-[1600px] mx-auto px-3 sm:px-5 py-3 sm:py-4 space-y-3">
 
     <!-- Header -->
@@ -119,27 +119,27 @@
       </div>
 
       <!-- View Switcher, Star Picker & Theme Toggle -->
-      <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-        <button id="btn-star-picker" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] hover:border-[var(--primary)] transition-colors" title="Star multiple series on one page">
+      <div class="flex items-center gap-1.5 min-w-0 max-w-full flex-wrap">
+        <button id="btn-star-picker" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] hover:border-[var(--primary)] transition-colors shrink-0" title="Star multiple series on one page">
           <span class="text-amber-400">★</span>
           <span>Pick Series</span>
           <span id="picker-btn-count" class="text-[11px] text-[var(--muted-foreground)]"></span>
         </button>
-        <button id="btn-theme" type="button" class="px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" title="Toggle light/dark theme" aria-label="Toggle theme">◐</button>
-        <div class="inline-flex rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5 text-xs shrink-0" role="tablist" aria-label="Schedule view">
-          <button id="btn-view-week" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">
+        <button id="btn-theme" type="button" class="px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors shrink-0" title="Toggle light/dark theme" aria-label="Toggle theme">◐</button>
+        <div class="inline-flex rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5 text-xs overflow-x-auto no-scrollbar max-w-full min-w-0" role="tablist" aria-label="Schedule view">
+          <button id="btn-view-week" type="button" class="px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap shrink-0 transition-colors">
             By Week
           </button>
-          <button id="btn-view-simple" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">
+          <button id="btn-view-simple" type="button" class="px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap shrink-0 transition-colors">
             Simple
           </button>
-          <button id="btn-view-grid" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">
+          <button id="btn-view-grid" type="button" class="px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap shrink-0 transition-colors">
             Season Grid
           </button>
-          <button id="btn-view-soon" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">
+          <button id="btn-view-soon" type="button" class="px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap shrink-0 transition-colors">
             Starting Soon
           </button>
-          <button id="btn-view-special" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">
+          <button id="btn-view-special" type="button" class="px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap shrink-0 transition-colors">
             Special Events
           </button>
         </div>
@@ -695,11 +695,11 @@
       const activeTab = "bg-[var(--primary)] text-[var(--primary-foreground)]";
       const idleTab = "text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
 
-      btnWeek.className = `px-2.5 py-1.5 rounded-md font-medium transition-colors ${state.view === "week" ? activeTab : idleTab}`;
-      btnSimple.className = `px-2.5 py-1.5 rounded-md font-medium transition-colors ${state.view === "simple" ? activeTab : idleTab}`;
-      btnGrid.className = `px-2.5 py-1.5 rounded-md font-medium transition-colors ${state.view === "grid" ? activeTab : idleTab}`;
-      btnSoon.className = `px-2.5 py-1.5 rounded-md font-medium transition-colors ${state.view === "soon" ? activeTab : idleTab}`;
-      btnSpecial.className = `px-2.5 py-1.5 rounded-md font-medium transition-colors ${state.view === "special" ? activeTab : idleTab}`;
+      btnWeek.className = `px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap shrink-0 transition-colors ${state.view === "week" ? activeTab : idleTab}`;
+      btnSimple.className = `px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap shrink-0 transition-colors ${state.view === "simple" ? activeTab : idleTab}`;
+      btnGrid.className = `px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap shrink-0 transition-colors ${state.view === "grid" ? activeTab : idleTab}`;
+      btnSoon.className = `px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap shrink-0 transition-colors ${state.view === "soon" ? activeTab : idleTab}`;
+      btnSpecial.className = `px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap shrink-0 transition-colors ${state.view === "special" ? activeTab : idleTab}`;
 
       // Category tabs
       document.querySelectorAll(".cat-tab").forEach((el) => {
