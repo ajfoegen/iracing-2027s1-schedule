@@ -139,6 +139,9 @@
           <button id="btn-view-soon" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">
             Starting Soon
           </button>
+          <button id="btn-view-special" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">
+            Special Events
+          </button>
         </div>
       </div>
     </header>
@@ -298,6 +301,45 @@
       { sw: 10, iso: "2027-02-16", short: "Feb 16" },
       { sw: 11, iso: "2027-02-23", short: "Feb 23" },
       { sw: 12, iso: "2027-03-02", short: "Mar 2" },
+    ];
+
+
+    // Official iRacing 2027 Special Events Calendar (34 events)
+    const SPECIAL_EVENTS_2027 = [
+      { m: "JAN", d: "15–16", start: "2027-01-15", end: "2027-01-16", name: "Roar", track: "Daytona International Speedway", cars: "LMP3, GT4, TCR, MX-5", cat: "SC", tag: "" },
+      { m: "JAN", d: "22–24", start: "2027-01-22", end: "2027-01-24", name: "Daytona 24", track: "Daytona International Speedway", cars: "GTP, LMP2, GT3", cat: "SC", tag: "Team Event" },
+      { m: "FEB", d: "17–22", start: "2027-02-17", end: "2027-02-22", name: "Daytona 500", track: "Daytona International Speedway", cars: "NASCAR Cup", cat: "OV", tag: "" },
+      { m: "FEB", d: "26–28", start: "2027-02-26", end: "2027-02-28", name: "Bathurst 12", track: "Mount Panorama Circuit", cars: "GT3", cat: "SC", tag: "Team Event" },
+      { m: "MAR", d: "26–28", start: "2027-03-26", end: "2027-03-28", name: "Sebring 12", track: "Sebring International Raceway", cars: "GTP, LMP2, GT3", cat: "SC", tag: "Team Event" },
+      { m: "APR", d: "9–10", start: "2027-04-09", end: "2027-04-10", name: "1989 Grand Prix of Ohio", track: "Mid-Ohio Sports Car Course", cars: "Nissan GTP, Audi 90", cat: "SC", tag: "Team Event" },
+      { m: "APR 30", d: "MAY 2", start: "2027-04-30", end: "2027-05-02", name: "Texas 8 Hour", track: "Circuit of the Americas", cars: "GT3", cat: "SC", tag: "Team Event" },
+      { m: "MAY", d: "7–9", start: "2027-05-07", end: "2027-05-09", name: "Nurburgring 24h", track: "Nürburgring - Gesamtstrecke 24h", cars: "GT3, PCup, GT4, TCR, MX-5", cat: "SC", tag: "Team Event" },
+      { m: "MAY", d: "11–17", start: "2027-05-11", end: "2027-05-17", name: "Indy 500 - Fixed", track: "Indianapolis Motor Speedway", cars: "Dallara IR-18", cat: "OV", tag: "" },
+      { m: "MAY", d: "18–24", start: "2027-05-18", end: "2027-05-24", name: "Indy 500 - Open", track: "Indianapolis Motor Speedway", cars: "Dallara IR-18", cat: "OV", tag: "" },
+      { m: "MAY", d: "26–31", start: "2027-05-26", end: "2027-05-31", name: "World 600", track: "Charlotte Motor Speedway", cars: "NASCAR Cup", cat: "OV", tag: "" },
+      { m: "JUN", d: "4–6", start: "2027-06-04", end: "2027-06-06", name: "4 Hours at Thruxton", track: "Thruxton Circuit", cars: "TCR", cat: "SC", tag: "" },
+      { m: "JUN", d: "18–20", start: "2027-06-18", end: "2027-06-20", name: "Watkins Glen 6 Hour", track: "Watkins Glen International", cars: "GTP, LMP2, GT3", cat: "SC", tag: "Team Event" },
+      { m: "JUN 29", d: "JUL 5", start: "2027-06-29", end: "2027-07-05", name: "Firecracker 400", track: "Daytona International Speedway 2007", cars: "1987 NASCAR Cup", cat: "OV", tag: "" },
+      { m: "JUL", d: "9–11", start: "2027-07-09", end: "2027-07-11", name: "Spa 24", track: "Circuit de Spa-Francorchamps", cars: "GT3", cat: "SC", tag: "Team Event" },
+      { m: "JUL", d: "16–18", start: "2027-07-16", end: "2027-07-18", name: "Legends Summer Shootout", track: "Charlotte Motor Speedway - Legends Oval", cars: "Legends Car", cat: "OV", tag: "" },
+      { m: "JUL", d: "21–26", start: "2027-07-21", end: "2027-07-26", name: "Brickyard 400", track: "Indianapolis Motor Speedway", cars: "NASCAR Cup", cat: "OV", tag: "" },
+      { m: "JUL 30", d: "AUG 1", start: "2027-07-30", end: "2027-08-01", name: "6 Hours of Road America", track: "Road America", cars: "GTP, LMP2, GT3", cat: "SC", tag: "Team Event" },
+      { m: "AUG", d: "3–8", start: "2027-08-03", end: "2027-08-08", name: "Knoxville Nationals", track: "Knoxville Raceway", cars: "410 Winged Sprint Car", cat: "DO", tag: "Super Session" },
+      { m: "AUG", d: "13–14", start: "2027-08-13", end: "2027-08-14", name: "Hungaroring 1000km", track: "Hungaroring", cars: "HPD, GT1, GT2", cat: "SC", tag: "" },
+      { m: "AUG", d: "17–22", start: "2027-08-17", end: "2027-08-22", name: "Crandon Championship", track: "Crandon International Raceway", cars: "Pro 4 Truck", cat: "DR", tag: "Super Session" },
+      { m: "AUG", d: "27–29", start: "2027-08-27", end: "2027-08-29", name: "Suzuka 1000km", track: "Suzuka Circuit", cars: "GT3", cat: "SC", tag: "Team Event" },
+      { m: "SEP", d: "1–6", start: "2027-09-01", end: "2027-09-06", name: "Southern 500", track: "Darlington Raceway", cars: "NASCAR Cup", cat: "OV", tag: "" },
+      { m: "SEP", d: "17–19", start: "2027-09-17", end: "2027-09-19", name: "Silverstone 24 Hour", track: "Silverstone", cars: "GT3, GT4", cat: "SC", tag: "Team Event" },
+      { m: "OCT", d: "1–3", start: "2027-10-01", end: "2027-10-03", name: "Petit Le Mans", track: "Michelin Raceway Road Atlanta", cars: "GTP, LMP2, GT3", cat: "SC", tag: "Team Event" },
+      { m: "OCT", d: "15–17", start: "2027-10-15", end: "2027-10-17", name: "Bathurst 1000", track: "Mount Panorama Circuit", cars: "Supercars", cat: "SC", tag: "Team Event" },
+      { m: "OCT", d: "29–30", start: "2027-10-29", end: "2027-10-30", name: "iRacing FF1600 Festival", track: "Brands Hatch", cars: "FF1600", cat: "FC", tag: "" },
+      { m: "NOV", d: "5–7", start: "2027-11-05", end: "2027-11-07", name: "SFL Mountain Showdown", track: "Mount Panorama Circuit", cars: "Super Formula Light", cat: "FC", tag: "" },
+      { m: "NOV", d: "10–15", start: "2027-11-10", end: "2027-11-15", name: "Homestead Championship", track: "Homestead Miami Speedway", cars: "NASCAR Cup", cat: "OV", tag: "" },
+      { m: "NOV", d: "16–20", start: "2027-11-16", end: "2027-11-20", name: "iRacing Runoffs", track: "Road Atlanta", cars: "6 Classes", cat: "SC", tag: "Super Session" },
+      { m: "NOV", d: "26–28", start: "2027-11-26", end: "2027-11-28", name: "Creventic 992 Endurance Cup", track: "Circuit de Spa-Francorchamps", cars: "Porsche Cup 992.2", cat: "SC", tag: "" },
+      { m: "DEC", d: "1–6", start: "2027-12-01", end: "2027-12-06", name: "Winter Derby", track: "Five Flags Speedway", cars: "Super Late Model", cat: "OV", tag: "" },
+      { m: "DEC", d: "10–11", start: "2027-12-10", end: "2027-12-11", name: "THE Production Car Challenge", track: "Virginia International Raceway", cars: "PCC Class", cat: "SC", tag: "" },
+      { m: "DEC", d: "14–19", start: "2027-12-14", end: "2027-12-19", name: "Chili Bowl", track: "Chili Bowl", cars: "Dirt Midget", cat: "DO", tag: "Super Session" },
     ];
 
     const CAT_CODES = ["SC", "FC", "OV", "DO", "DR"];
@@ -649,6 +691,7 @@
       const btnWeek = document.getElementById("btn-view-week");
       const btnSimple = document.getElementById("btn-view-simple");
       const btnSoon = document.getElementById("btn-view-soon");
+      const btnSpecial = document.getElementById("btn-view-special");
       const activeTab = "bg-[var(--primary)] text-[var(--primary-foreground)]";
       const idleTab = "text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
 
@@ -656,6 +699,7 @@
       btnSimple.className = `px-2.5 py-1.5 rounded-md font-medium transition-colors ${state.view === "simple" ? activeTab : idleTab}`;
       btnGrid.className = `px-2.5 py-1.5 rounded-md font-medium transition-colors ${state.view === "grid" ? activeTab : idleTab}`;
       btnSoon.className = `px-2.5 py-1.5 rounded-md font-medium transition-colors ${state.view === "soon" ? activeTab : idleTab}`;
+      btnSpecial.className = `px-2.5 py-1.5 rounded-md font-medium transition-colors ${state.view === "special" ? activeTab : idleTab}`;
 
       // Category tabs
       document.querySelectorAll(".cat-tab").forEach((el) => {
@@ -718,14 +762,23 @@
       const hasAnyFilter = state.cat !== "ALL" || state.search.trim() !== "" || activeExtraCount > 0;
       document.getElementById("reset-filters").classList.toggle("hidden", !hasAnyFilter);
 
-      // Mobile filters panel visibility
+      // Secondary filters visibility (hidden in Special Events view)
       const secFilters = document.getElementById("secondary-filters");
-      if (state.mobileFiltersOpen) {
-        secFilters.classList.remove("hidden");
-        secFilters.classList.add("flex");
-      } else {
+      const mobToggle = document.getElementById("mobile-filter-toggle");
+      if (state.view === "special") {
         secFilters.classList.add("hidden");
-        secFilters.classList.remove("flex");
+        secFilters.classList.remove("flex", "sm:flex");
+        if (mobToggle) mobToggle.classList.add("hidden");
+      } else {
+        secFilters.classList.add("sm:flex");
+        if (mobToggle) mobToggle.classList.remove("hidden");
+        if (state.mobileFiltersOpen) {
+          secFilters.classList.remove("hidden");
+          secFilters.classList.add("flex");
+        } else {
+          secFilters.classList.add("hidden");
+          secFilters.classList.remove("flex");
+        }
       }
 
       // Week strip visibility
@@ -1137,6 +1190,88 @@
     }
 
 
+
+
+    function renderSpecialEventsView() {
+      const container = document.getElementById("schedule-container");
+      const q = state.search.trim().toLowerCase();
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const todayMs = Date.parse(todayIso + "T00:00:00Z");
+
+      const list = SPECIAL_EVENTS_2027.filter((ev) => {
+        if (state.cat !== "ALL" && ev.cat !== state.cat) return false;
+        if (q) {
+          const hay = (ev.name + " " + ev.track + " " + ev.cars + " " + ev.m + " " + ev.tag).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("summary-badge").textContent = `${list.length} special ${list.length === 1 ? "event" : "events"}`;
+
+      if (!list.length) {
+        container.innerHTML = `<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 text-center"><p class="text-sm font-medium">No matching 2027 Special Events</p><p class="text-xs text-[var(--muted-foreground)] mt-1">Try clearing your search or switching disciplines.</p></div>`;
+        return;
+      }
+
+      // Find the next upcoming (or currently active) event
+      const nextIdx = list.findIndex((ev) => ev.end >= todayIso);
+
+      const cardsHtml = list.map((ev, idx) => {
+        const isPast = ev.end < todayIso;
+        const isLive = ev.start <= todayIso && ev.end >= todayIso;
+        const isNext = idx === nextIdx && !isLive;
+        const daysUntil = Math.ceil((Date.parse(ev.start + "T00:00:00Z") - todayMs) / 86400000);
+
+        let statusBadge = "";
+        if (isLive) {
+          statusBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500 text-white font-semibold">Live</span>`;
+        } else if (isNext && daysUntil > 0) {
+          statusBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Next · ${daysUntil}d</span>`;
+        }
+
+        return `
+          <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 border-b border-[var(--border)]/60 lg:odd:border-r ${isPast ? "opacity-50" : ""} ${isNext || isLive ? "bg-[var(--primary)]/5" : ""}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="shrink-0 w-16 text-center rounded-lg bg-[var(--background)] border border-[var(--border)] py-1 px-1 leading-tight">
+                <div class="text-[10px] font-bold tracking-wide text-[var(--primary)]">${escapeHtml(ev.m)}</div>
+                <div class="text-xs font-semibold text-[var(--foreground)] tabular-nums">${escapeHtml(ev.d)}</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs sm:text-sm font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(ev.name)}</span>
+                  ${statusBadge}
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)] truncate mt-0.5" title="${escapeHtml(ev.track)}">${escapeHtml(ev.track)}</div>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-1 shrink-0 text-right max-w-[42%]">
+              <div class="flex items-center gap-1 flex-wrap justify-end">
+                ${ev.tag ? `<span class="text-[10px] px-1.5 py-0.2 rounded border fixed-pill font-medium whitespace-nowrap">${escapeHtml(ev.tag)}</span>` : ""}
+                <span class="text-[10px] px-1.5 py-0.2 rounded border font-medium cat-${ev.cat} whitespace-nowrap">${CAT_SHORT[ev.cat] || ev.cat}</span>
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)] truncate max-w-full" title="${escapeHtml(ev.cars)}">${escapeHtml(ev.cars)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] px-0.5">
+            <span>
+              <strong class="text-[var(--foreground)]">2027 iRacing Special Events</strong> · ${list.length} events (Jan – Dec 2027)
+            </span>
+            <a href="https://www.iracing.com/special-events/" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">iracing.com/special-events ↗</a>
+          </div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 -mb-px">
+              ${cardsHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
 
     function renderSimpleView(items) {
       const container = document.getElementById("schedule-container");
@@ -2025,6 +2160,13 @@
       const empty = document.getElementById("empty-state");
       const container = document.getElementById("schedule-container");
 
+      if (state.view === "special") {
+        stopSoonTicker();
+        empty.classList.add("hidden");
+        renderSpecialEventsView();
+        return;
+      }
+
       if (state.view === "week" || state.view === "simple") {
         renderWeekStrip();
       }
@@ -2055,6 +2197,7 @@
     document.getElementById("btn-view-simple").addEventListener("click", () => { state.view = "simple"; render(); });
     document.getElementById("btn-view-grid").addEventListener("click", () => { state.view = "grid"; render(); });
     document.getElementById("btn-view-soon").addEventListener("click", () => { state.view = "soon"; render(); });
+    document.getElementById("btn-view-special").addEventListener("click", () => { state.view = "special"; render(); });
 
     document.querySelectorAll(".cat-tab").forEach((el) => {
       el.addEventListener("click", () => { state.cat = el.dataset.cat; render(); });
